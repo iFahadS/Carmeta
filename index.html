@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.1</title>
+<title>CardioMetabolic LabCheck v1.2</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
 header{background:#0b3d62;color:#fff;padding:22px;text-align:center}
-main{max-width:1000px;margin:auto;padding:18px}
+.version{display:inline-block;background:#ffd166;color:#12263a;padding:4px 10px;border-radius:20px;font-weight:700;font-size:13px;margin-top:8px}
+main{max-width:1050px;margin:auto;padding:18px}
 .card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #0001}
 h2{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 input,select{width:100%;padding:10px;border:1px solid #c8d3de;border-radius:8px;font-size:15px}
+input:invalid{border-color:#dc2626;background:#fff5f5}
 button{background:#0b6efd;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;margin:10px 6px 0 0}
 button.secondary{background:#54657a}
 .result{padding:11px;border-radius:8px;font-weight:600;margin-top:8px}
@@ -22,6 +24,7 @@ button.secondary{background:#54657a}
 .red{background:#fdecec;color:#991b1b}
 .critical{background:#7f1d1d;color:#fff}
 .note{font-size:13px;color:#54657a;margin-top:12px}
+.limit{font-size:11px;color:#6b7c8f;margin-top:3px}
 ul{margin:8px 0 0 20px}
 footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </style>
@@ -29,41 +32,121 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <body>
 <header>
 <h1>CardioMetabolic LabCheck</h1>
-<p>Clinical decision-support prototype — Version 1.1</p>
+<p>Clinical decision-support prototype</p>
+<div class="version">Version 1.2.0</div>
 </header>
 
 <main>
 <div class="card">
 <h2>Patient information</h2>
 <div class="grid">
-<div><label>Age (years)</label><input id="age" type="number"></div>
-<div><label>Sex</label>
-<select id="sex"><option value="male">Male</option><option value="female">Female</option></select>
+<div>
+<label for="age">Age (years)</label>
+<input id="age" type="number" min="0" max="120" step="1">
+<div class="limit">Hard limit: 0–120</div>
 </div>
-<div><label>Glucose unit</label>
-<select id="glucoseUnit"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select>
+
+<div>
+<label for="sex">Sex</label>
+<select id="sex">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
 </div>
-<div><label>Lipid unit</label>
-<select id="lipidUnit"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select>
+
+<div>
+<label for="glucoseUnit">Glucose unit</label>
+<select id="glucoseUnit">
+<option value="mgdl">mg/dL</option>
+<option value="mmol">mmol/L</option>
+</select>
+</div>
+
+<div>
+<label for="lipidUnit">Lipid unit</label>
+<select id="lipidUnit">
+<option value="mgdl">mg/dL</option>
+<option value="mmol">mmol/L</option>
+</select>
 </div>
 </div>
 </div>
 
 <div class="card">
 <h2>Laboratory values</h2>
+
 <div class="grid">
-<div><label>Fasting glucose</label><input id="fg" type="number" step="0.01"></div>
-<div><label>HbA1c (%)</label><input id="a1c" type="number" step="0.1"></div>
-<div><label>Total cholesterol</label><input id="tc" type="number" step="0.01"></div>
-<div><label>LDL-C</label><input id="ldl" type="number" step="0.01"></div>
-<div><label>HDL-C</label><input id="hdl" type="number" step="0.01"></div>
-<div><label>Triglycerides</label><input id="tg" type="number" step="0.01"></div>
-<div><label>Systolic BP (mm Hg)</label><input id="sbp" type="number"></div>
-<div><label>Diastolic BP (mm Hg)</label><input id="dbp" type="number"></div>
-<div><label>Serum potassium (mmol/L)</label><input id="k" type="number" step="0.1"></div>
-<div><label>eGFR (mL/min/1.73 m²)</label><input id="egfr" type="number"></div>
-<div><label>Urine ACR (mg/g)</label><input id="acr" type="number"></div>
-<div><label>Waist circumference (cm)</label><input id="waist" type="number"></div>
+<div>
+<label for="fg">Fasting glucose</label>
+<input id="fg" type="number" min="10" max="1000" step="0.01">
+<div class="limit">Hard limit: 10–1000 mg/dL equivalent</div>
+</div>
+
+<div>
+<label for="a1c">HbA1c (%)</label>
+<input id="a1c" type="number" min="3" max="20" step="0.1">
+<div class="limit">Hard limit: 3–20%</div>
+</div>
+
+<div>
+<label for="tc">Total cholesterol</label>
+<input id="tc" type="number" min="50" max="1000" step="0.01">
+<div class="limit">Hard limit: 50–1000 mg/dL equivalent</div>
+</div>
+
+<div>
+<label for="ldl">LDL-C</label>
+<input id="ldl" type="number" min="10" max="500" step="0.01">
+<div class="limit">Hard limit: 10–500 mg/dL equivalent</div>
+</div>
+
+<div>
+<label for="hdl">HDL-C</label>
+<input id="hdl" type="number" min="5" max="150" step="0.01">
+<div class="limit">Hard limit: 5–150 mg/dL equivalent</div>
+</div>
+
+<div>
+<label for="tg">Triglycerides</label>
+<input id="tg" type="number" min="20" max="5000" step="0.01">
+<div class="limit">Hard limit: 20–5000 mg/dL equivalent</div>
+</div>
+
+<div>
+<label for="sbp">Systolic BP (mm Hg)</label>
+<input id="sbp" type="number" min="40" max="300" step="1">
+<div class="limit">Hard limit: 40–300 mm Hg</div>
+</div>
+
+<div>
+<label for="dbp">Diastolic BP (mm Hg)</label>
+<input id="dbp" type="number" min="20" max="200" step="1">
+<div class="limit">Hard limit: 20–200 mm Hg</div>
+</div>
+
+<div>
+<label for="k">Serum potassium (mmol/L)</label>
+<input id="k" type="number" min="1" max="9" step="0.1">
+<div class="limit">Hard limit: 1–9 mmol/L<br>Soft alert: below 3.5 or above 5.0</div>
+</div>
+
+<div>
+<label for="egfr">eGFR (mL/min/1.73 m²)</label>
+<input id="egfr" type="number" min="1" max="200" step="1">
+<div class="limit">Hard limit: 1–200</div>
+</div>
+
+<div>
+<label for="acr">Urine ACR (mg/g)</label>
+<input id="acr" type="number" min="0" max="10000" step="0.1">
+<div class="limit">Hard limit: 0–10000 mg/g</div>
+</div>
+
+<div>
+<label for="waist">Waist circumference (cm)</label>
+<input id="waist" type="number" min="40" max="200" step="0.1">
+<div class="limit">Hard limit: 40–200 cm</div>
+</div>
 </div>
 
 <button onclick="analyze()">Analyze results</button>
@@ -83,11 +166,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.1 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.2.0 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const RULE_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const RULE_DATE = "2026-11-30";
 
 function get(id){
@@ -108,6 +191,12 @@ return `<div class="result ${level}">${text}</div>`;
 }
 
 function analyze(){
+const form=document.querySelector("main");
+if(!form.checkValidity()){
+alert("Please correct values outside the allowed hard limits before analyzing.");
+return;
+}
+
 const sex=document.getElementById("sex").value;
 const glucoseUnit=document.getElementById("glucoseUnit").value;
 const lipidUnit=document.getElementById("lipidUnit").value;
@@ -126,7 +215,11 @@ const egfr=get("egfr");
 const acr=get("acr");
 const waist=get("waist");
 
-let output=`<h2>Interpretation</h2><p><strong>Rule version:</strong> ${RULE_VERSION} — <strong>Last reviewed:</strong> ${RULE_DATE}</p>`;
+let output=`<h2>Interpretation</h2>
+<p><strong>App version:</strong> ${APP_VERSION}<br>
+<strong>Rule version:</strong> 1.2.0<br>
+<strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
+
 let criticalCount=0;
 let metabolicScore=0;
 
@@ -134,12 +227,14 @@ if(fg!==null){
 if(fg<54){
 criticalCount++;
 output+=box("CRITICAL: Severe hypoglycemia. Immediate clinical assessment is required, particularly if symptomatic.","critical");
-}else if(fg>=70&&fg<100){
+}else if(fg<70){
+output+=box("Fasting glucose is below the usual fasting reference range. Confirm timing, symptoms, medications, and need for urgent review.","amber");
+}else if(fg<100){
 output+=box("Fasting glucose is within the usual non-diabetes range.","green");
-}else if(fg>=100&&fg<126){
+}else if(fg<126){
 output+=box("Fasting glucose is in the prediabetes range. Confirmatory testing and cardiometabolic risk assessment may be appropriate.","amber");
 metabolicScore++;
-}else if(fg>=126){
+}else{
 output+=box("Fasting glucose is in the diabetes range. Confirm with repeat testing unless unequivocal hyperglycemia is present.","red");
 metabolicScore++;
 }
@@ -175,6 +270,8 @@ output+=box("CRITICAL: Markedly elevated triglycerides. Assess urgently for panc
 }else if(tg>=150){
 output+=box("Triglycerides are elevated. Review metabolic risk, alcohol intake, medications, and secondary causes.","amber");
 metabolicScore++;
+}else{
+output+=box("Triglycerides are below 150 mg/dL.","green");
 }
 }
 
@@ -245,11 +342,31 @@ output+=box("Metabolic syndrome criteria are likely met based on entered paramet
 }
 
 output+="<h3>Physician review points</h3><ul>";
-if(criticalCount>0)output+=`<li><strong>${criticalCount} critical value(s) detected. Prioritize urgent clinical review.</strong></li>`;
-if(fg!==null||a1c!==null)output+="<li>Confirm dysglycemia with appropriate repeat testing when indicated.</li>";
-if(ldl!==null||tg!==null||hdl!==null)output+="<li>Assess ASCVD risk, secondary causes, and need for lipid management.</li>";
-if(sbp!==null||dbp!==null)output+="<li>Confirm blood pressure with repeated measurements and assess target-organ involvement.</li>";
-if(egfr!==null||acr!==null)output+="<li>Review renal function, medications, volume status, and need for nephrology input.</li>";
+
+if(criticalCount>0){
+output+=`<li><strong>${criticalCount} critical value(s) detected. Prioritize urgent clinical review.</strong></li>`;
+}
+
+if(fg!==null||a1c!==null){
+output+="<li>Confirm dysglycemia with appropriate repeat testing when indicated.</li>";
+}
+
+if(ldl!==null||tg!==null||hdl!==null){
+output+="<li>Assess ASCVD risk, secondary causes, and need for lipid management.</li>";
+}
+
+if(sbp!==null||dbp!==null){
+output+="<li>Confirm blood pressure with repeated measurements and assess target-organ involvement.</li>";
+}
+
+if(potassium!==null){
+output+="<li>Review potassium in the context of renal function, acid-base status, medications, and ECG findings.</li>";
+}
+
+if(egfr!==null||acr!==null){
+output+="<li>Review renal function, medications, volume status, and need for nephrology input.</li>";
+}
+
 output+="<li>Interpret all findings in the context of full history, examination, medications, and prior results.</li>";
 output+="</ul>";
 
@@ -261,10 +378,9 @@ document.getElementById("output").innerHTML=output;
 }
 
 function saveCase(){
+const fields=["age","sex","glucoseUnit","lipidUnit","fg","a1c","tc","ldl","hdl","tg","sbp","dbp","k","egfr","acr","waist"];
 const data={};
-["age","sex","glucoseUnit","lipidUnit","fg","a1c","tc","ldl","hdl","tg","sbp","dbp","k","egfr","acr","waist"].forEach(id=>{
-data[id]=document.getElementById(id).value;
-});
+fields.forEach(id=>data[id]=document.getElementById(id).value);
 localStorage.setItem("cardiometabolicCase",JSON.stringify(data));
 alert("Case saved in this browser only. Do not save identifiable patient information.");
 }
