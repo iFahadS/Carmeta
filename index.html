@@ -122,8 +122,20 @@ function toMgDl(v,u,t){if(v===null)return null;if(u==="mgdl")return v;if(t==="gl
 function box(t,l){return `<div class="result ${l}">${t}</div>`}
 
 function analyze(){
-const form=document.querySelector("main");
-if(!form.checkValidity()){alert("Please correct values outside the allowed hard limits.");return}
+const inputs=document.querySelectorAll("input");
+let invalidInput=null;
+
+inputs.forEach(function(input){
+if(!input.checkValidity()&&!invalidInput){
+invalidInput=input;
+}
+});
+
+if(invalidInput){
+invalidInput.reportValidity();
+return;
+}
+
 
 const sex=document.getElementById("sex").value;
 const glucoseUnit=document.getElementById("glucoseUnit").value;
