@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.3</title>
+<title>CardioMetabolic LabCheck v1.4</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -33,7 +33,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.3.0</div>
+<div class="version">Version 1.4.0</div>
 </header>
 
 <main>
@@ -90,6 +90,45 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div><label>Platelets (×10³/µL)</label><input id="plt" type="number" min="0" max="2000" step="1"><div class="limit">Hard: 0–2000<br>Soft: below 150 or above 450</div></div>
 </div>
 </div>
+<div class="card">
+<h2>Current medications</h2>
+<p class="note">Enter each medication separately. This module provides general safety flags only and does not replace pharmacist or physician review.</p>
+
+<div class="grid">
+<div>
+<label for="med1">Medication 1</label>
+<input id="med1" type="text" placeholder="e.g., Metformin">
+</div>
+<div>
+<label for="medDose1">Dose</label>
+<input id="medDose1" type="text" placeholder="e.g., 500 mg">
+</div>
+<div>
+<label for="med2">Medication 2</label>
+<input id="med2" type="text" placeholder="e.g., Lisinopril">
+</div>
+<div>
+<label for="medDose2">Dose</label>
+<input id="medDose2" type="text" placeholder="e.g., 10 mg">
+</div>
+<div>
+<label for="med3">Medication 3</label>
+<input id="med3" type="text" placeholder="e.g., Spironolactone">
+</div>
+<div>
+<label for="medDose3">Dose</label>
+<input id="medDose3" type="text" placeholder="e.g., 25 mg">
+</div>
+<div>
+<label for="med4">Medication 4</label>
+<input id="med4" type="text" placeholder="e.g., Sitagliptin">
+</div>
+<div>
+<label for="medDose4">Dose</label>
+<input id="medDose4" type="text" placeholder="e.g., 100 mg">
+</div>
+</div>
+</div>
 
 <div class="card">
 <h2>Anthropometrics</h2>
@@ -102,6 +141,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <button onclick="analyze()">Analyze results</button>
 <button class="secondary" onclick="saveCase()">Save locally</button>
 <button class="secondary" onclick="clearCase()">Clear</button>
+<button class="secondary" onclick="printReport()">Print / Save as PDF</button>
 <p class="note">This tool provides structured clinical decision support only. It does not provide a final diagnosis and does not replace clinical judgment, laboratory confirmation, or professional assessment.</p>
 </div>
 
@@ -111,10 +151,10 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 </main>
 
-<footer>CardioMetabolic LabCheck v1.3.0 — Rules reviewed: 2026-11-30</footer>
+<footer>CardioMetabolic LabCheck v1.4.0 — Rules reviewed: 2026-11-30</footer>
 
 <script>
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.4.0";
 const RULE_DATE="2026-11-30";
 
 function get(id){const v=document.getElementById(id).value;return v===""?null:parseFloat(v)}
@@ -286,6 +326,108 @@ function clearCase(){
 localStorage.removeItem("cardiometabolicCase");
 document.querySelectorAll("input").forEach(i=>i.value="");
 document.getElementById("output").innerHTML="<h2>Interpretation</h2><p>Enter available values and select <strong>Analyze results</strong>.</p>";
+}
+function getMedicationAlerts(){
+const eGFR=get("egfr");
+const potassium=get("k");
+const alerts=[];
+
+const medications=[
+{id:"med1",dose:"medDose1"},
+{id:"med2",dose:"medDose2"},
+{id:"med3",dose:"medDose3"},
+{id:"med4",dose:"medDose4"}
+];
+
+medications.forEach(function(medication){
+const nameElement=document.getElementById(medication.id);
+const doseElement=document.getElementById(medication.dose);
+const name=nameElement.value.trim().toLowerCase();
+const dose=doseElement.value.trim();
+
+if(name==="")return;
+
+if(name.includes("metformin")){
+if(eGFR!==null&&eGFR<30){
+alerts.push("Metformin is generally contraindicated when eGFR is below 30 mL/min/1.73 m². Pharmacist/physician review is required.");
+}else if(eGFR!==null&&eGFR<45){
+alerts.push("Metformin requires careful review and possible dose limitation when eGFR is 30–44 mL/min/1.73 m².");
+}else{
+alerts.push("Metformin entered. Review renal function, gastrointestinal tolerance, and glucose-lowering goals.");
+}
+}
+
+if(name.includes("lisinopril")||name.includes("enalapril")||name.includes("ramipril")||name.includes("losartan")||name.includes("valsartan")||name.includes("candesartan")){
+alerts.push("ACE inhibitor or ARB entered. Monitor blood pressure, renal function, and potassium; avoid combining an ACE inhibitor with an ARB.");
+}
+
+if(name.includes("spironolactone")||name.includes("eplerenone")){
+alerts.push("Potassium-sparing diuretic entered. Monitor serum potassium and renal function, especially with ACE inhibitors, ARBs, or reduced eGFR.");
+}
+
+if(name.includes("sitagliptin")){
+if(eGFR!==null&&eGFR<45){
+alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
+}
+}
+
+if(name.includes("ibuprofen")||name.includes("naproxen")||name.includes("diclofenac")||name.includes("ketorolac")){
+alerts.push("NSAID entered. Use caution with reduced eGFR, hypertension, heart failure, or gastrointestinal/renal risk; assess need and alternatives.");
+}
+
+if(name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide")){
+alerts.push("Sulfonylurea entered. Assess hypoglycemia risk, renal function, and appropriateness in older adults or reduced eGFR.");
+}
+
+if(name.includes("insulin")){
+alerts.push("Insulin entered. Review glucose monitoring, hypoglycemia risk, renal function, and dose timing.");
+}
+
+if(name.includes("atorvastatin")||name.includes("rosuvastatin")||name.includes("simvastatin")){
+alerts.push("Statin entered. Review LDL-C goal, ASCVD risk, muscle symptoms, and drug interactions.");
+}
+
+if(dose!==""){
+alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" "+dose+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
+}else{
+alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
+}
+});
+
+if(eGFR!==null&&eGFR<30){
+alerts.push("eGFR is below 30 mL/min/1.73 m². Review all renally cleared medications and assess need for dose adjustment or avoidance.");
+}
+
+if(potassium!==null&&potassium>=5.5){
+alerts.push("Potassium is elevated. Review potassium-raising medications, renal function, and dietary/supplement sources.");
+}
+
+return alerts;
+}
+
+function printReport(){
+const alerts=getMedicationAlerts();
+let medicationSection="";
+
+if(alerts.length>0){
+medicationSection="<h3>Medication safety review</h3><ul>";
+alerts.forEach(function(alert){
+medicationSection+="<li>"+alert+"</li>";
+});
+medicationSection+="</ul>";
+}else{
+medicationSection="<h3>Medication safety review</h3><p>No medications entered.</p>";
+}
+
+const original=document.getElementById("output").innerHTML;
+document.getElementById("output").innerHTML=original+medicationSection+
+"<p><strong>CardioMetabolic LabCheck v1.4.0</strong> — For clinician review only.</p>";
+
+window.print();
+
+setTimeout(function(){
+document.getElementById("output").innerHTML=original;
+},500);
 }
 
 window.onload=function(){
