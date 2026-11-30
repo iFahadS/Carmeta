@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardioMetabolic LabCheck</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #f4f7fb;
+      color: #12263a;
+    }
+    header {
+      background: #0b3d62;
+      color: #fff;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 26px; }
+    header p { margin: 0; opacity: .85; }
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+    h2 { margin-top: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c8d3de;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      margin-top: 16px;
+      background: #0b6efd;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #0956c8; }
+    .result {
+      margin-top: 8px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .green { background: #e6f7ed; color: #166534; }
+    .amber { background: #fff7e0; color: #854d0e; }
+    .red { background: #fdecec; color: #991b1b; }
+    .disclaimer {
+      font-size: 13px;
+      color: #54657a;
+      margin-top: 14px;
+    }
+    ul { margin: 8px 0 0 20px; }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: #54657a;
+      padding-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CardioMetabolic LabCheck</h1>
+    <p>Clinician decision-support prototype for cardiometabolic laboratory parameters</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Patient and laboratory data</h2>
+      <div class="grid">
+        <div>
+          <label for="age">Age (years)</label>
+          <input id="age" type="number" min="1" max="120">
+        </div>
+        <div>
+          <label for="sex">Sex</label>
+          <select id="sex">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div>
+          <label for="fg">Fasting glucose (mg/dL)</label>
+          <input id="fg" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="a1c">HbA1c (%)</label>
+          <input id="a1c" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="tc">Total cholesterol (mg/dL)</label>
+          <input id="tc" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="ldl">LDL-C (mg/dL)</label>
+          <input id="ldl" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="hdl">HDL-C (mg/dL)</label>
+          <input id="hdl" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="tg">Triglycerides (mg/dL)</label>
+          <input id="tg" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="sbp">Systolic BP (mm Hg)</label>
+          <input id="sbp" type="number">
+        </div>
+        <div>
+          <label for="dbp">Diastolic BP (mm Hg)</label>
+          <input id="dbp" type="number">
+        </div>
+        <div>
+          <label for="egfr">eGFR (mL/min/1.73 m²)</label>
+          <input id="egfr" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="acr">Urine albumin-to-creatinine ratio (mg/g)</label>
+          <input id="acr" type="number" step="0.1">
+        </div>
+        <div>
+          <label for="waist">Waist circumference (cm)</label>
+          <input id="waist" type="number" step="0.1">
+        </div>
+      </div>
+
+      <button onclick="analyze()">Analyze results</button>
+      <p class="disclaimer">
+        This prototype provides educational decision support only. It does not replace clinical
+        judgment, laboratory confirmation, or professional medical assessment.
+      </p>
+    </div>
+
+    <div class="card" id="output">
+      <h2>Interpretation</h2>
+      <p>Enter one or more values, then select <strong>Analyze results</strong>.</p>
+    </div>
+  </main>
+
+  <footer>
+    CardioMetabolic LabCheck — prototype for physician and pharmacist review
+  </footer>
+
+  <script>
+    function getValue(id) {
+      const value = document.getElementById(id).value;
+      return value === "" ? null : parseFloat(value);
+    }
+
+    function result(text, level) {
+      return `<div class="result ${level}">${text}</div>`;
+    }
+
+    function analyze() {
+      const age = getValue("age");
+      const sex = document.getElementById("sex").value;
+      const fastingGlucose = getValue("fg");
+      const hba1c = getValue("a1c");
+      const totalCholesterol = getValue("tc");
+      const ldl = getValue("ldl");
+      const hdl = getValue("hdl");
+      const triglycerides = getValue("tg");
+      const systolicBP = getValue("sbp");
+      const diastolicBP = getValue("dbp");
+      const eGFR = getValue("egfr");
+      const urineACR = getValue("acr");
+      const waist = getValue("waist");
+
+      let output = "<h2>Interpretation</h2>";
+      const flags = [];
+      let metabolicSyndromeCriteria = 0;
+
+      if (fastingGlucose === null && hba1c === null) {
+        output += "<p>No glucose-status parameters entered.</p>";
+      } else if (fastingGlucose >= 126 || hba1c >= 6.5) {
+        output += result(
+          "Possible diabetes range. Confirm with repeat testing unless unequivocal hyperglycemia is present.",
+          "red"
+        );
+        flags.push("hyperglycemia");
+        metabolicSyndromeCriteria++;
+      } else if (fastingGlucose >= 100 || hba1c >= 5.7) {
+        output += result(
+          "Prediabetes range. Consider confirmatory testing and cardiovascular risk assessment.",
+          "amber"
+        );
+        flags.push("prediabetes");
+        metabolicSyndromeCriteria++;
+      } else {
+        output += result(
+          "Entered glucose-status values are within common non-diabetes reference ranges.",
+          "green"
+        );
+      }
+
+      if (ldl !== null && ldl >= 100) {
+        output += result(
+          "LDL-C is elevated. Interpret in the context of overall ASCVD risk, family history, and treatment goals.",
+          "red"
+        );
+        flags.push("high LDL-C");
+      }
+
+      if (triglycerides !== null && triglycerides >= 150) {
+        output += result("Triglycerides are elevated.", "amber");
+        flags.push("high triglycerides");
+        metabolicSyndromeCriteria++;
+      }
+
+      if (hdl !== null) {
+        const hdlThreshold = sex === "male" ? 40 : 50;
+        if (hdl < hdlThreshold) {
+          output += result("HDL-C is low.", "amber");
+          flags.push("low HDL-C");
+          metabolicSyndromeCriteria++;
+        }
+      }
+
+      if (systolicBP !== null || diastolicBP !== null) {
+        if (systolicBP >= 130 || diastolicBP >= 80) {
+          output += result(
+            "Blood pressure is in the elevated/hypertension range. Confirm with repeated, properly measured readings.",
+            "red"
+          );
+          flags.push("elevated blood pressure");
+          metabolicSyndromeCriteria++;
+        } else {
+          output += result("Entered blood pressure is below 130/80 mm Hg.", "green");
+        }
+      }
+
+      if (eGFR !== null && eGFR < 60) {
+        output += result(
+          "Reduced eGFR. Confirm persistence for at least 3 months before diagnosing chronic kidney disease.",
+          "red"
+        );
+        flags.push("reduced eGFR");
+      }
+
+      if (urineACR !== null && urineACR >= 30) {
+        output += result(
+          "Albuminuria detected. Repeat urine ACR to confirm before diagnosing chronic kidney disease.",
+          "red"
+        );
+        flags.push("albuminuria");
+      }
+
+      if (waist !== null) {
+        const waistThreshold = sex === "male" ? 102 : 88;
+        if (waist >= waistThreshold) {
+          metabolicSyndromeCriteria++;
+        }
+      }
+
+      if (metabolicSyndromeCriteria >= 3) {
+        output += result(
+          "Metabolic syndrome criteria are likely met based on the entered parameters.",
+          "red"
+        );
+        flags.push("possible metabolic syndrome");
+      }
+
+      output += "<h3>Physician review points</h3><ul>";
+
+      if (flags.includes("prediabetes") || flags.includes("hyperglycemia")) {
+        output += "<li>Confirm glucose status and assess diabetes risk factors, symptoms, and medications.</li>";
+      }
+
+      if (flags.includes("high LDL-C") || flags.includes("high triglycerides") || flags.includes("low HDL-C")) {
+        output += "<li>Assess ASCVD risk, secondary causes of dyslipidemia, and whether lipid-lowering therapy is indicated.</li>";
+      }
+
+      if (flags.includes("elevated blood pressure")) {
+        output += "<li>Confirm blood pressure using repeated measurements and assess overall cardiovascular risk.</li>";
+      }
+
+      if (flags.includes("reduced eGFR") || flags.includes("albuminuria")) {
+        output += "<li>Repeat renal function testing after at least 3 months and evaluate potentially reversible causes.</li>";
+      }
+
+      if (flags.includes("possible metabolic syndrome")) {
+        output += "<li>Assess lifestyle risk factors, insulin resistance, and comprehensive cardiometabolic management.</li>";
+      }
+
+      output += "<li>Interpret all results with the complete clinical picture, medications, and prior laboratory values.</li>";
+      output += "</ul>";
+
+      document.getElementById("output").innerHTML = output;
+    }
+  </script>
+</body>
+</html>
