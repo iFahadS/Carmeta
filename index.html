@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.4.1</title>
+<title>CardioMetabolic LabCheck v1.5</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.4.1</div>
+<div class="version">Version 1.5.0</div>
 </header>
 
 <main>
@@ -223,6 +223,69 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 
 <div class="card">
+<h2>Clinical context</h2>
+<p class="note">Select only conditions that are confirmed or clinically relevant. This information improves medication-safety review but does not replace clinical assessment.</p>
+
+<div class="grid">
+
+<div>
+<label for="ckd">Chronic kidney disease</label>
+<select id="ckd">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="liverDisease">Liver disease</label>
+<select id="liverDisease">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="heartFailure">Heart failure</label>
+<select id="heartFailure">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="pregnancy">Pregnancy or breastfeeding</label>
+<select id="pregnancy">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="dialysis">Dialysis</label>
+<select id="dialysis">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="activeBleeding">Active bleeding or high bleeding risk</label>
+<select id="activeBleeding">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+</div>
+</div>
+
+<div class="card">
 <h2>Current medications</h2>
 <p class="note">Enter each medication separately. This module provides general safety flags only and does not replace pharmacist or physician review.</p>
 
@@ -303,11 +366,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.4.1 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.5.0 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.4.1";
+const APP_VERSION="1.5.0";
 const RULE_DATE="2026-11-30";
 
 function get(id){
@@ -375,7 +438,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.4.1<br>
+<strong>Rule version:</strong> 1.5.0<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -634,6 +697,13 @@ outputElement.innerHTML=output;
 function getMedicationAlerts(){
 const eGFR=get("egfr");
 const potassium=get("k");
+const ckd=document.getElementById("ckd").value;
+const liverDisease=document.getElementById("liverDisease").value;
+const heartFailure=document.getElementById("heartFailure").value;
+const pregnancy=document.getElementById("pregnancy").value;
+const dialysis=document.getElementById("dialysis").value;
+const activeBleeding=document.getElementById("activeBleeding").value;
+
 const alerts=[];
 
 const medications=[
@@ -642,6 +712,12 @@ const medications=[
 {id:"med3",dose:"medDose3"},
 {id:"med4",dose:"medDose4"}
 ];
+
+let hasAceOrArb=false;
+let hasPotassiumSparingDiuretic=false;
+let hasNsaid=false;
+let hasMetformin=false;
+let hasStatin=false;
 
 medications.forEach(function(medication){
 const nameElement=document.getElementById(medication.id);
@@ -653,7 +729,11 @@ const dose=doseElement.value.trim();
 if(name==="")return;
 
 if(name.includes("metformin")){
-if(eGFR!==null&&eGFR<30){
+hasMetformin=true;
+
+if(dialysis==="yes"){
+alerts.push("Metformin with dialysis requires specialist pharmacist/physician review.");
+}else if(eGFR!==null&&eGFR<30){
 alerts.push("Metformin is generally contraindicated when eGFR is below 30 mL/min/1.73 m². Pharmacist/physician review is required.");
 }else if(eGFR!==null&&eGFR<45){
 alerts.push("Metformin requires careful review and possible dose limitation when eGFR is 30–44 mL/min/1.73 m².");
@@ -665,22 +745,24 @@ alerts.push("Metformin entered. Review renal function, gastrointestinal toleranc
 if(
 name.includes("lisinopril")||
 name.includes("enalapril")||
-name.includes("ramipril")||
+name.includes("ramipril")
+){
+hasAceOrArb=true;
+alerts.push("ACE inhibitor entered. Monitor blood pressure, renal function, and potassium.");
+}
+
+if(
 name.includes("losartan")||
 name.includes("valsartan")||
 name.includes("candesartan")
 ){
-alerts.push("ACE inhibitor or ARB entered. Monitor blood pressure, renal function, and potassium; avoid combining an ACE inhibitor with an ARB.");
+hasAceOrArb=true;
+alerts.push("ARB entered. Monitor blood pressure, renal function, and potassium.");
 }
 
 if(name.includes("spironolactone")||name.includes("eplerenone")){
-alerts.push("Potassium-sparing diuretic entered. Monitor serum potassium and renal function, especially with ACE inhibitors, ARBs, or reduced eGFR.");
-}
-
-if(name.includes("sitagliptin")){
-if(eGFR!==null&&eGFR<45){
-alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
-}
+hasPotassiumSparingDiuretic=true;
+alerts.push("Potassium-sparing diuretic entered. Monitor serum potassium and renal function.");
 }
 
 if(
@@ -689,7 +771,14 @@ name.includes("naproxen")||
 name.includes("diclofenac")||
 name.includes("ketorolac")
 ){
-alerts.push("NSAID entered. Use caution with reduced eGFR, hypertension, heart failure, or gastrointestinal/renal risk; assess need and alternatives.");
+hasNsaid=true;
+alerts.push("NSAID entered. Assess need, gastrointestinal risk, blood pressure, renal function, and alternatives.");
+}
+
+if(name.includes("sitagliptin")){
+if(eGFR!==null&&eGFR<45){
+alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
+}
 }
 
 if(
@@ -709,6 +798,7 @@ name.includes("atorvastatin")||
 name.includes("rosuvastatin")||
 name.includes("simvastatin")
 ){
+hasStatin=true;
 alerts.push("Statin entered. Review LDL-C goal, ASCVD risk, muscle symptoms, and drug interactions.");
 }
 
@@ -719,12 +809,52 @@ alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" entered. Verify indicat
 }
 });
 
+if(hasAceOrArb&&hasPotassiumSparingDiuretic){
+if(potassium!==null&&potassium>=5.0){
+alerts.push("IMPORTANT: ACE inhibitor/ARB with potassium-sparing diuretic and elevated potassium. Review potassium-raising factors, renal function, and need for urgent clinical assessment.");
+}else{
+alerts.push("ACE inhibitor/ARB with potassium-sparing diuretic. Monitor potassium and renal function.");
+}
+}
+
+if(hasAceOrArb&&hasNsaid){
+alerts.push("CAUTION: ACE inhibitor/ARB with NSAID. This combination may increase risk of renal impairment, especially with dehydration, heart failure, or reduced eGFR.");
+}
+
+if(hasNsaid&&((eGFR!==null&&eGFR<60)||ckd==="yes"||dialysis==="yes")){
+alerts.push("CAUTION: NSAID with reduced renal function or CKD. Avoid unless clinically justified and reviewed by a clinician.");
+}
+
+if(hasAceOrArb&&pregnancy==="yes"){
+alerts.push("IMPORTANT: ACE inhibitor or ARB during pregnancy requires urgent specialist review because these medicines may be harmful in pregnancy.");
+}
+
+if(hasStatin&&pregnancy==="yes"){
+alerts.push("Statin entered during pregnancy or breastfeeding. Pharmacist/physician review is required before continuing therapy.");
+}
+
+if(hasAceOrArb&&dialysis==="yes"){
+alerts.push("ACE inhibitor/ARB with dialysis requires individualized blood pressure, potassium, and dry-weight assessment.");
+}
+
 if(eGFR!==null&&eGFR<30){
 alerts.push("eGFR is below 30 mL/min/1.73 m². Review all renally cleared medications and assess need for dose adjustment or avoidance.");
 }
 
 if(potassium!==null&&potassium>=5.5){
 alerts.push("Potassium is elevated. Review potassium-raising medications, renal function, and dietary/supplement sources.");
+}
+
+if(heartFailure==="yes"&&hasNsaid){
+alerts.push("CAUTION: NSAID with heart failure may worsen fluid retention and renal function. Review necessity and alternatives.");
+}
+
+if(activeBleeding==="yes"){
+alerts.push("Active bleeding or high bleeding risk selected. Review anticoagulants, antiplatelets, NSAIDs, and need for urgent clinical assessment.");
+}
+
+if(liverDisease==="yes"){
+alerts.push("Liver disease selected. Review hepatotoxic medicines, alcohol exposure, and need for liver-function monitoring.");
 }
 
 return alerts;
@@ -737,6 +867,7 @@ const fields=[
 "na","k","cr","egfr","acr",
 "alt","ast","alp","bili",
 "hgb","wbc","plt",
+"ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding",
 "med1","medDose1","med2","medDose2",
 "med3","medDose3","med4","medDose4",
 "waist"
@@ -805,7 +936,7 @@ const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=
 original+
 medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.4.1</strong> — For clinician review only.</p>";
+"<p><strong>CardioMetabolic LabCheck v1.5.0</strong> — For clinician review only.</p>";
 
 window.print();
 
