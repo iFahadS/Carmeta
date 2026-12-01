@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.6</title>
+<title>CardioMetabolic LabCheck v1.7</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -12,6 +12,7 @@ header{background:#0b3d62;color:#fff;padding:22px;text-align:center}
 main{max-width:1100px;margin:auto;padding:18px}
 .card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #0001}
 h2{margin-top:0}
+h3{margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 input,select{width:100%;padding:10px;border:1px solid #c8d3de;border-radius:8px;font-size:15px}
@@ -34,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.6.0</div>
+<div class="version">Version 1.7.0</div>
 </header>
 
 <main>
@@ -395,49 +396,14 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <h2>Current medications</h2>
 <p class="note">Enter each medication separately. This module provides general safety flags only and does not replace pharmacist or physician review.</p>
 
-<div class="grid">
+<div id="medicationList"></div>
 
-<div>
-<label for="med1">Medication 1</label>
-<input id="med1" type="text" placeholder="e.g., Metformin">
-</div>
+<button class="secondary" onclick="addMedication()">+ Add medication</button>
 
-<div>
-<label for="medDose1">Dose</label>
-<input id="medDose1" type="text" placeholder="e.g., 500 mg">
-</div>
-
-<div>
-<label for="med2">Medication 2</label>
-<input id="med2" type="text" placeholder="e.g., Lisinopril">
-</div>
-
-<div>
-<label for="medDose2">Dose</label>
-<input id="medDose2" type="text" placeholder="e.g., 10 mg">
-</div>
-
-<div>
-<label for="med3">Medication 3</label>
-<input id="med3" type="text" placeholder="e.g., Spironolactone">
-</div>
-
-<div>
-<label for="medDose3">Dose</label>
-<input id="medDose3" type="text" placeholder="e.g., 25 mg">
-</div>
-
-<div>
-<label for="med4">Medication 4</label>
-<input id="med4" type="text" placeholder="e.g., Sitagliptin">
-</div>
-
-<div>
-<label for="medDose4">Dose</label>
-<input id="medDose4" type="text" placeholder="e.g., 100 mg">
-</div>
-
-</div>
+<p class="note">
+For medicines requiring therapeutic drug monitoring, enter the measured level only if the sample
+timing and steady-state conditions are confirmed. This prototype does not interpret levels automatically.
+</p>
 </div>
 
 <div class="card">
@@ -472,12 +438,14 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.6.0 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.7.0 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.6.0";
+const APP_VERSION="1.7.0";
 const RULE_DATE="2026-11-30";
+
+let medicationCounter=0;
 
 function get(id){
 const value=document.getElementById(id).value;
@@ -494,6 +462,120 @@ return value;
 
 function box(text,level){
 return `<div class="result ${level}">${text}</div>`;
+}
+
+function addMedication(){
+medicationCounter++;
+
+const container=document.getElementById("medicationList");
+
+const medicationCard=document.createElement("div");
+medicationCard.className="card";
+medicationCard.id="medicationCard"+medicationCounter;
+
+medicationCard.innerHTML=`
+<h3>Medication ${medicationCounter}</h3>
+<div class="grid">
+<div>
+<label for="medName${medicationCounter}">Medication name</label>
+<input id="medName${medicationCounter}" type="text" placeholder="e.g., Metformin">
+</div>
+
+<div>
+<label for="medDose${medicationCounter}">Dose</label>
+<input id="medDose${medicationCounter}" type="text" placeholder="e.g., 500 mg">
+</div>
+
+<div>
+<label for="medFrequency${medicationCounter}">Frequency</label>
+<select id="medFrequency${medicationCounter}">
+<option value="">Select frequency</option>
+<option value="onceDaily">Once daily</option>
+<option value="twiceDaily">Twice daily</option>
+<option value="threeTimesDaily">Three times daily</option>
+<option value="fourTimesDaily">Four times daily</option>
+<option value="weekly">Weekly</option>
+<option value="asNeeded">As needed</option>
+<option value="unknown">Unknown</option>
+</select>
+</div>
+
+<div>
+<label for="medIndication${medicationCounter}">Indication</label>
+<input id="medIndication${medicationCounter}" type="text" placeholder="e.g., Type 2 diabetes">
+</div>
+
+<div>
+<label for="medLastDose${medicationCounter}">Hours since last dose</label>
+<input id="medLastDose${medicationCounter}" type="number" min="0" max="1000" step="0.1">
+</div>
+
+<div>
+<label for="medLevel${medicationCounter}">Measured drug level, if available</label>
+<input id="medLevel${medicationCounter}" type="number" step="0.01">
+</div>
+
+<div>
+<label for="medLevelUnit${medicationCounter}">Level unit</label>
+<select id="medLevelUnit${medicationCounter}">
+<option value="">Select unit</option>
+<option value="mgL">mg/L</option>
+<option value="mcgmL">mcg/mL</option>
+<option value="ngmL">ng/mL</option>
+</select>
+</div>
+
+<div>
+<label for="medLevelTime${medicationCounter}">Hours after last dose when level was drawn</label>
+<input id="medLevelTime${medicationCounter}" type="number" min="0" max="1000" step="0.1">
+</div>
+</div>
+
+<button class="secondary" onclick="removeMedication('${medicationCard.id}')">Remove medication</button>
+`;
+
+container.appendChild(medicationCard);
+}
+
+function removeMedication(cardId){
+const card=document.getElementById(cardId);
+
+if(card){
+card.remove();
+}
+}
+
+function getAllMedications(){
+const medications=[];
+const cards=document.querySelectorAll("[id^='medicationCard']");
+
+cards.forEach(function(card){
+const id=card.id.replace("medicationCard","");
+
+const name=document.getElementById("medName"+id).value.trim();
+const dose=document.getElementById("medDose"+id).value.trim();
+const frequency=document.getElementById("medFrequency"+id).value;
+const indication=document.getElementById("medIndication"+id).value.trim();
+const lastDose=get("medLastDose"+id);
+const level=get("medLevel"+id);
+const levelUnit=document.getElementById("medLevelUnit"+id).value;
+const levelTime=get("medLevelTime"+id);
+
+if(name==="")return;
+
+medications.push({
+name:name,
+dose:dose,
+frequency:frequency,
+indication:indication,
+lastDose:lastDose,
+level:level,
+levelUnit:levelUnit,
+levelTime:levelTime
+});
+});
+
+return medications;
 }
 
 function getClinicalPriority(criticalCount){
@@ -615,7 +697,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.6.0<br>
+<strong>Rule version:</strong> 1.7.0<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -890,13 +972,7 @@ const dialysis=document.getElementById("dialysis").value;
 const activeBleeding=document.getElementById("activeBleeding").value;
 
 const alerts=[];
-
-const medications=[
-{id:"med1",dose:"medDose1"},
-{id:"med2",dose:"medDose2"},
-{id:"med3",dose:"medDose3"},
-{id:"med4",dose:"medDose4"}
-];
+const medications=getAllMedications();
 
 let hasAceOrArb=false;
 let hasPotassiumSparingDiuretic=false;
@@ -904,13 +980,8 @@ let hasNsaid=false;
 let hasStatin=false;
 
 medications.forEach(function(medication){
-const nameElement=document.getElementById(medication.id);
-const doseElement=document.getElementById(medication.dose);
-
-const name=nameElement.value.trim().toLowerCase();
-const dose=doseElement.value.trim();
-
-if(name==="")return;
+const name=medication.name.toLowerCase();
+const dose=medication.dose;
 
 if(name.includes("metformin")){
 if(dialysis==="yes"){
@@ -984,10 +1055,35 @@ hasStatin=true;
 alerts.push("Statin entered. Review LDL-C goal, ASCVD risk, muscle symptoms, and drug interactions.");
 }
 
-if(dose!==""){
-alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" "+dose+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
+if(
+name.includes("vancomycin")||
+name.includes("digoxin")||
+name.includes("theophylline")||
+name.includes("phenytoin")||
+name.includes("tacrolimus")||
+name.includes("cyclosporine")||
+name.includes("linezolid")||
+name.includes("fluconazole")
+){
+if(medication.level===null){
+alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" may require therapeutic drug monitoring. Enter the measured level and sample timing only if clinically appropriate.");
+}else if(medication.levelTime===null){
+alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" level entered without sample timing. Level interpretation requires the time after the last dose.");
 }else{
-alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
+alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" level entered. Interpret only with confirmed steady state, correct sample timing, renal/hepatic function, and local protocol.");
+}
+}
+
+if(medication.lastDose!==null&&medication.level!==null&&medication.levelTime!==null){
+if(medication.levelTime>medication.lastDose){
+alerts.push("CAUTION: The entered time after last dose is longer than the entered hours since last dose. Verify sampling time and dosing history.");
+}
+}
+
+if(dose!==""){
+alerts.push(medication.name+" "+dose+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
+}else{
+alerts.push(medication.name+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
 }
 });
 
@@ -1053,8 +1149,6 @@ const fields=[
 "weakness","edema","thirst","polyuria",
 "weightLoss","fatigue","nausea","hypoglycemiaSymptoms",
 "ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding",
-"med1","medDose1","med2","medDose2",
-"med3","medDose3","med4","medDose4",
 "waist"
 ];
 
@@ -1063,6 +1157,8 @@ const data={};
 fields.forEach(function(id){
 data[id]=document.getElementById(id).value;
 });
+
+data.medications=getAllMedications();
 
 localStorage.setItem("cardiometabolicCase",JSON.stringify(data));
 alert("Case saved in this browser only. Do not save identifiable patient information.");
@@ -1079,12 +1175,39 @@ return;
 const data=JSON.parse(saved);
 
 Object.keys(data).forEach(function(id){
+if(id==="medications")return;
+
 const element=document.getElementById(id);
 
 if(element){
 element.value=data[id];
 }
 });
+
+document.getElementById("medicationList").innerHTML="";
+medicationCounter=0;
+
+if(data.medications&&data.medications.length>0){
+data.medications.forEach(function(){
+addMedication();
+});
+
+const cards=document.querySelectorAll("[id^='medicationCard']");
+
+cards.forEach(function(card,index){
+const id=card.id.replace("medicationCard","");
+const medication=data.medications[index];
+
+document.getElementById("medName"+id).value=medication.name||"";
+document.getElementById("medDose"+id).value=medication.dose||"";
+document.getElementById("medFrequency"+id).value=medication.frequency||"";
+document.getElementById("medIndication"+id).value=medication.indication||"";
+document.getElementById("medLastDose"+id).value=medication.lastDose===null?"":medication.lastDose;
+document.getElementById("medLevel"+id).value=medication.level===null?"":medication.level;
+document.getElementById("medLevelUnit"+id).value=medication.levelUnit||"";
+document.getElementById("medLevelTime"+id).value=medication.levelTime===null?"":medication.levelTime;
+});
+}
 
 alert("Saved case loaded.");
 }
@@ -1095,6 +1218,9 @@ localStorage.removeItem("cardiometabolicCase");
 document.querySelectorAll("input").forEach(function(input){
 input.value="";
 });
+
+document.getElementById("medicationList").innerHTML="";
+medicationCounter=0;
 
 document.getElementById("output").innerHTML=
 "<h2>Interpretation</h2><p>Enter available values and select <strong>Analyze results</strong>.</p>";
@@ -1121,7 +1247,7 @@ const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=
 original+
 medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.6.0</strong> — For clinician review only.</p>";
+"<p><strong>CardioMetabolic LabCheck v1.7.0</strong> — For clinician review only.</p>";
 
 window.print();
 
