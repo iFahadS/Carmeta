@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.7.1</title>
+<title>CardioMetabolic LabCheck v1.7.2</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -35,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.7.1</div>
+<div class="version">Version 1.7.2</div>
 </header>
 
 <main>
@@ -440,11 +440,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.7.1 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.7.2 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.7.1";
+const APP_VERSION="1.7.2";
 const RULE_DATE="2026-11-30";
 
 let medicationCounter=0;
@@ -484,8 +484,22 @@ medicationCard.innerHTML=`
 </div>
 
 <div>
-<label for="medDose${medicationCounter}">Dose</label>
-<input id="medDose${medicationCounter}" type="text" placeholder="e.g., 500 mg">
+<label for="medDoseValue${medicationCounter}">Dose value</label>
+<input id="medDoseValue${medicationCounter}" type="number" min="0" step="0.001">
+<div class="limit">Enter a numeric dose only</div>
+</div>
+
+<div>
+<label for="medDoseUnit${medicationCounter}">Dose unit</label>
+<select id="medDoseUnit${medicationCounter}">
+<option value="">Select unit</option>
+<option value="mg">mg</option>
+<option value="mcg">mcg</option>
+<option value="g">g</option>
+<option value="iu">IU</option>
+<option value="units">Units</option>
+<option value="ml">mL</option>
+</select>
 </div>
 
 <div>
@@ -555,7 +569,8 @@ cards.forEach(function(card){
 const id=card.id.replace("medicationCard","");
 
 const name=document.getElementById("medName"+id).value.trim();
-const dose=document.getElementById("medDose"+id).value.trim();
+const doseValue=get("medDoseValue"+id);
+const doseUnit=document.getElementById("medDoseUnit"+id).value;
 const frequency=document.getElementById("medFrequency"+id).value;
 const indication=document.getElementById("medIndication"+id).value.trim();
 const lastDose=get("medLastDose"+id);
@@ -567,7 +582,8 @@ if(name==="")return;
 
 medications.push({
 name:name,
-dose:dose,
+doseValue:doseValue,
+doseUnit:doseUnit,
 frequency:frequency,
 indication:indication,
 lastDose:lastDose,
@@ -703,8 +719,91 @@ errors.push("Waist circumference appears outside a plausible range. Verify the v
 
 const medications=getAllMedications();
 
+const doseLimits={
+metformin:{
+mg:{min:250,max:3000},
+g:{min:0.25,max:3}
+},
+lisinopril:{
+mg:{min:2.5,max:40}
+},
+enalapril:{
+mg:{min:2.5,max:40}
+},
+ramipril:{
+mg:{min:1.25,max:10}
+},
+losartan:{
+mg:{min:25,max:100}
+},
+valsartan:{
+mg:{min:40,max:320}
+},
+candesartan:{
+mg:{min:4,max:32}
+},
+spironolactone:{
+mg:{min:12.5,max:100}
+},
+eplerenone:{
+mg:{min:25,max:100}
+},
+sitagliptin:{
+mg:{min:25,max:100}
+},
+atorvastatin:{
+mg:{min:10,max:80}
+},
+rosuvastatin:{
+mg:{min:5,max:40}
+},
+simvastatin:{
+mg:{min:10,max:40}
+},
+ibuprofen:{
+mg:{min:100,max:1200}
+},
+naproxen:{
+mg:{min:125,max:1000}
+},
+diclofenac:{
+mg:{min:25,max:150}
+},
+insulin:{
+units:{min:1,max:300}
+},
+vancomycin:{
+mg:{min:250,max:4000},
+g:{min:0.25,max:4}
+},
+digoxin:{
+mcg:{min:31.25,max:500},
+mg:{min:0.03125,max:0.5}
+},
+theophylline:{
+mg:{min:50,max:1200}
+},
+phenytoin:{
+mg:{min:30,max:1000}
+},
+tacrolimus:{
+mg:{min:0.5,max:40}
+},
+cyclosporine:{
+mg:{min:25,max:600}
+},
+linezolid:{
+mg:{min:300,max:1200},
+g:{min:0.3,max:1.2}
+},
+fluconazole:{
+mg:{min:50,max:800}
+}
+};
+
 medications.forEach(function(medication,index){
 const medicationNumber=index+1;
+const medicationName=medication.name.toLowerCase();
 
 if(medication.name.length<3){
 errors.push("Medication "+medicationNumber+": Enter a valid medication name.");
@@ -714,34 +813,63 @@ if(/\d/.test(medication.name)){
 errors.push("Medication "+medicationNumber+": Remove numbers from the medication name.");
 }
 
-if(medication.dose!==""){
-const dosePattern=/^\s*\d+(\.\d+)?\s*(mg|mcg|g|iu|units?|ml)\s*$/i;
+if(medication.doseValue===null&&medication.doseUnit===""){
+errors.push("Medication "+medicationNumber+": Enter the dose value and select the dose unit.");
+}else if(medication.doseValue===null){
+errors.push("Medication "+medicationNumber+": Enter the dose value.");
+}else if(medication.doseUnit===""){
+errors.push("Medication "+medicationNumber+": Select the dose unit.");
+}
 
-if(!dosePattern.test(medication.dose)){
-errors.push("Medication "+medicationNumber+": Enter the dose in a clear format, such as 500 mg, 10 mg, 1 g, or 1000 IU.");
+if(medication.doseValue!==null&&medication.doseValue<=0){
+errors.push("Medication "+medicationNumber+": Dose must be greater than zero.");
+}
+
+let selectedLimit=null;
+
+Object.keys(doseLimits).forEach(function(drug){
+if(medicationName.includes(drug)){
+selectedLimit=doseLimits[drug];
+}
+});
+
+if(
+medication.doseValue!==null&&
+medication.doseUnit!==""&&
+selectedLimit&&
+selectedLimit[medication.doseUnit]
+){
+const limit=selectedLimit[medication.doseUnit];
+
+if(medication.doseValue<limit.min||medication.doseValue>limit.max){
+errors.push(
+"Medication "+medicationNumber+": "+medication.name+" "+medication.doseValue+" "+
+medication.doseUnit+" appears outside the usual adult dose range ("+
+limit.min+"–"+limit.max+" "+medication.doseUnit+"). Verify the prescribed dose."
+);
 }
 }
 
 const requiresRenalReview=
-medication.name.toLowerCase().includes("metformin")||
-medication.name.toLowerCase().includes("sitagliptin")||
-medication.name.toLowerCase().includes("glibenclamide")||
-medication.name.toLowerCase().includes("glipizide")||
-medication.name.toLowerCase().includes("glyburide");
+medicationName.includes("metformin")||
+medicationName.includes("sitagliptin")||
+medicationName.includes("glibenclamide")||
+medicationName.includes("glipizide")||
+medicationName.includes("glyburide");
 
 if(requiresRenalReview&&eGFR===null){
 errors.push("Medication "+medicationNumber+": Enter eGFR to assess renal dosing safety.");
 }
 
 const requiresTDM=
-medication.name.toLowerCase().includes("vancomycin")||
-medication.name.toLowerCase().includes("digoxin")||
-medication.name.toLowerCase().includes("theophylline")||
-medication.name.toLowerCase().includes("phenytoin")||
-medication.name.toLowerCase().includes("tacrolimus")||
-medication.name.toLowerCase().includes("cyclosporine")||
-medication.name.toLowerCase().includes("linezolid")||
-medication.name.toLowerCase().includes("fluconazole");
+medicationName.includes("vancomycin")||
+medicationName.includes("digoxin")||
+medicationName.includes("theophylline")||
+medicationName.includes("phenytoin")||
+medicationName.includes("tacrolimus")||
+medicationName.includes("cyclosporine")||
+medicationName.includes("linezolid")||
+medicationName.includes("fluconazole");
 
 if(requiresTDM&&medication.level!==null&&medication.levelTime===null){
 errors.push("Medication "+medicationNumber+": Enter the time after the last dose when the drug level was drawn.");
@@ -955,7 +1083,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.7.1<br>
+<strong>Rule version:</strong> 1.7.2<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -1239,7 +1367,9 @@ let hasStatin=false;
 
 medications.forEach(function(medication){
 const name=medication.name.toLowerCase();
-const dose=medication.dose;
+const dose=medication.doseValue!==null&&medication.doseUnit!==""?
+medication.doseValue+" "+medication.doseUnit:
+"";
 
 if(name.includes("metformin")){
 if(dialysis==="yes"){
@@ -1457,7 +1587,8 @@ const id=card.id.replace("medicationCard","");
 const medication=data.medications[index];
 
 document.getElementById("medName"+id).value=medication.name||"";
-document.getElementById("medDose"+id).value=medication.dose||"";
+document.getElementById("medDoseValue"+id).value=medication.doseValue===null?"":medication.doseValue;
+document.getElementById("medDoseUnit"+id).value=medication.doseUnit||"";
 document.getElementById("medFrequency"+id).value=medication.frequency||"";
 document.getElementById("medIndication"+id).value=medication.indication||"";
 document.getElementById("medLastDose"+id).value=medication.lastDose===null?"":medication.lastDose;
@@ -1505,7 +1636,7 @@ const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=
 original+
 medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.7.1</strong> — For clinician review only.</p>";
+"<p><strong>CardioMetabolic LabCheck v1.7.2</strong> — For clinician review only.</p>";
 
 window.print();
 
