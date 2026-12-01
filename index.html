@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.5</title>
+<title>CardioMetabolic LabCheck v1.6</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.5.0</div>
+<div class="version">Version 1.6.0</div>
 </header>
 
 <main>
@@ -223,6 +223,112 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 
 <div class="card">
+<h2>Symptoms and clinical signs</h2>
+<p class="note">Select symptoms present now or within the last 24 hours. This section helps prioritize clinical review and does not establish a diagnosis.</p>
+
+<div class="grid">
+
+<div>
+<label for="chestPain">Chest pain</label>
+<select id="chestPain">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="shortnessBreath">Shortness of breath</label>
+<select id="shortnessBreath">
+<option value="no">No</option>
+<option value="mild">Mild</option>
+<option value="severe">Severe</option>
+</select>
+</div>
+
+<div>
+<label for="dizziness">Dizziness or fainting</label>
+<select id="dizziness">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="palpitations">Palpitations</label>
+<select id="palpitations">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="weakness">Muscle weakness or numbness</label>
+<select id="weakness">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="edema">Swelling of legs or face</label>
+<select id="edema">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="thirst">Excessive thirst</label>
+<select id="thirst">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="polyuria">Frequent urination</label>
+<select id="polyuria">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="weightLoss">Unexplained weight loss</label>
+<select id="weightLoss">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="fatigue">Fatigue</label>
+<select id="fatigue">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="nausea">Nausea or vomiting</label>
+<select id="nausea">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+<div>
+<label for="hypoglycemiaSymptoms">Shaking, sweating, hunger, or hypoglycemia symptoms</label>
+<select id="hypoglycemiaSymptoms">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+</div>
+
+</div>
+</div>
+
+<div class="card">
 <h2>Clinical context</h2>
 <p class="note">Select only conditions that are confirmed or clinically relevant. This information improves medication-safety review but does not replace clinical assessment.</p>
 
@@ -366,11 +472,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.5.0 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.6.0 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.5.0";
+const APP_VERSION="1.6.0";
 const RULE_DATE="2026-11-30";
 
 function get(id){
@@ -388,6 +494,77 @@ return value;
 
 function box(text,level){
 return `<div class="result ${level}">${text}</div>`;
+}
+
+function getClinicalPriority(criticalCount){
+const chestPain=document.getElementById("chestPain").value;
+const shortnessBreath=document.getElementById("shortnessBreath").value;
+const dizziness=document.getElementById("dizziness").value;
+const palpitations=document.getElementById("palpitations").value;
+const weakness=document.getElementById("weakness").value;
+const edema=document.getElementById("edema").value;
+const thirst=document.getElementById("thirst").value;
+const polyuria=document.getElementById("polyuria").value;
+const weightLoss=document.getElementById("weightLoss").value;
+const fatigue=document.getElementById("fatigue").value;
+const nausea=document.getElementById("nausea").value;
+const hypoglycemiaSymptoms=document.getElementById("hypoglycemiaSymptoms").value;
+
+const sbp=get("sbp");
+const dbp=get("dbp");
+const glucose=toMgDl(get("fg"),document.getElementById("glucoseUnit").value,"glucose");
+const potassium=get("k");
+const sodium=get("na");
+const eGFR=get("egfr");
+
+let priority="ROUTINE";
+let priorityColor="green";
+let priorityMessage="No urgent symptom-based concern entered. Continue routine clinical review.";
+
+if(
+criticalCount>0||
+chestPain==="yes"||
+shortnessBreath==="severe"||
+dizziness==="yes"||
+(potassium!==null&&(potassium>=6||potassium<=2.5))||
+(sodium!==null&&(sodium<=120||sodium>=160))||
+(eGFR!==null&&eGFR<15)
+){
+priority="CRITICAL";
+priorityColor="critical";
+priorityMessage="Urgent clinical assessment is required based on entered symptoms and/or critical laboratory findings.";
+}else if(
+shortnessBreath==="mild"||
+palpitations==="yes"||
+weakness==="yes"||
+edema==="yes"||
+nausea==="yes"||
+hypoglycemiaSymptoms==="yes"||
+(sbp!==null&&sbp>=180)||
+(dbp!==null&&dbp>=120)||
+(glucose!==null&&glucose>=250)||
+(potassium!==null&&(potassium>5.5||potassium<3.0))||
+(sodium!==null&&(sodium<130||sodium>150))
+){
+priority="URGENT";
+priorityColor="red";
+priorityMessage="Prompt clinical review is recommended based on entered symptoms and/or abnormal findings.";
+}else if(
+thirst==="yes"||
+polyuria==="yes"||
+weightLoss==="yes"||
+fatigue==="yes"
+){
+priority="FOLLOW-UP";
+priorityColor="amber";
+priorityMessage="Symptoms may support further assessment of glycemic status, renal function, or volume status.";
+}
+
+return {
+priority:priority,
+color:priorityColor,
+message:priorityMessage
+};
 }
 
 function analyze(){
@@ -438,7 +615,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.5.0<br>
+<strong>Rule version:</strong> 1.6.0<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -677,6 +854,14 @@ if(critical>0){
 output+=`<div class="result critical">⚠️ ${critical} critical value(s) detected. This output requires urgent professional review.</div>`;
 }
 
+const clinicalPriority=getClinicalPriority(critical);
+
+output+=`<h3>Clinical priority</h3>
+<div class="result ${clinicalPriority.color}">
+<strong>${clinicalPriority.priority}</strong><br>
+${clinicalPriority.message}
+</div>`;
+
 const medicationAlerts=getMedicationAlerts();
 
 if(medicationAlerts.length>0){
@@ -716,7 +901,6 @@ const medications=[
 let hasAceOrArb=false;
 let hasPotassiumSparingDiuretic=false;
 let hasNsaid=false;
-let hasMetformin=false;
 let hasStatin=false;
 
 medications.forEach(function(medication){
@@ -729,8 +913,6 @@ const dose=doseElement.value.trim();
 if(name==="")return;
 
 if(name.includes("metformin")){
-hasMetformin=true;
-
 if(dialysis==="yes"){
 alerts.push("Metformin with dialysis requires specialist pharmacist/physician review.");
 }else if(eGFR!==null&&eGFR<30){
@@ -867,6 +1049,9 @@ const fields=[
 "na","k","cr","egfr","acr",
 "alt","ast","alp","bili",
 "hgb","wbc","plt",
+"chestPain","shortnessBreath","dizziness","palpitations",
+"weakness","edema","thirst","polyuria",
+"weightLoss","fatigue","nausea","hypoglycemiaSymptoms",
 "ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding",
 "med1","medDose1","med2","medDose2",
 "med3","medDose3","med4","medDose4",
@@ -936,7 +1121,7 @@ const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=
 original+
 medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.5.0</strong> — For clinician review only.</p>";
+"<p><strong>CardioMetabolic LabCheck v1.6.0</strong> — For clinician review only.</p>";
 
 window.print();
 
