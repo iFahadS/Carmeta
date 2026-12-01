@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.7</title>
+<title>CardioMetabolic LabCheck v1.7.1</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -35,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.7.0</div>
+<div class="version">Version 1.7.1</div>
 </header>
 
 <main>
@@ -60,6 +60,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div>
 <label for="glucoseUnit">Glucose unit</label>
 <select id="glucoseUnit">
+<option value="">Select unit</option>
 <option value="mgdl">mg/dL</option>
 <option value="mmol">mmol/L</option>
 </select>
@@ -68,6 +69,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div>
 <label for="lipidUnit">Lipid unit</label>
 <select id="lipidUnit">
+<option value="">Select unit</option>
 <option value="mgdl">mg/dL</option>
 <option value="mmol">mmol/L</option>
 </select>
@@ -418,7 +420,7 @@ timing and steady-state conditions are confirmed. This prototype does not interp
 </div>
 
 <div class="card">
-<button onclick="analyze()">Analyze results</button>
+<button onclick="startAnalysis()">Analyze results</button>
 <button class="secondary" onclick="saveCase()">Save locally</button>
 <button class="secondary" onclick="loadCase()">Load saved case</button>
 <button class="secondary" onclick="clearCase()">Clear</button>
@@ -438,11 +440,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.7.0 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.7.1 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.7.0";
+const APP_VERSION="1.7.1";
 const RULE_DATE="2026-11-30";
 
 let medicationCounter=0;
@@ -578,6 +580,275 @@ levelTime:levelTime
 return medications;
 }
 
+function validateInputsBeforeAnalysis(){
+const errors=[];
+
+const glucoseUnit=document.getElementById("glucoseUnit").value;
+const lipidUnit=document.getElementById("lipidUnit").value;
+
+const fastingGlucose=get("fg");
+const hba1c=get("a1c");
+const ldl=get("ldl");
+const hdl=get("hdl");
+const triglycerides=get("tg");
+const systolicBP=get("sbp");
+const diastolicBP=get("dbp");
+const sodium=get("na");
+const potassium=get("k");
+const creatinine=get("cr");
+const eGFR=get("egfr");
+const urineACR=get("acr");
+const alt=get("alt");
+const ast=get("ast");
+const alkalinePhosphatase=get("alp");
+const bilirubin=get("bili");
+const hemoglobin=get("hgb");
+const whiteBloodCells=get("wbc");
+const platelets=get("plt");
+const waist=get("waist");
+
+if(fastingGlucose!==null&&glucoseUnit===""){
+errors.push("Select the glucose unit before analysis.");
+}
+
+if((ldl!==null||hdl!==null||triglycerides!==null)&&lipidUnit===""){
+errors.push("Select the lipid unit before analysis.");
+}
+
+if(fastingGlucose!==null){
+if(glucoseUnit==="mgdl"&&(fastingGlucose<20||fastingGlucose>1500)){
+errors.push("Fasting glucose appears outside a plausible range. Verify the value and unit.");
+}
+
+if(glucoseUnit==="mmol"&&(fastingGlucose<1||fastingGlucose>85)){
+errors.push("Fasting glucose appears outside a plausible range. Verify the value and unit.");
+}
+}
+
+if(hba1c!==null&&(hba1c<3||hba1c>20)){
+errors.push("HbA1c appears outside a plausible range. Verify the value.");
+}
+
+if(ldl!==null&&(ldl<5||ldl>500)){
+errors.push("LDL-C appears outside a plausible range. Verify the value and unit.");
+}
+
+if(hdl!==null&&(hdl<5||hdl>150)){
+errors.push("HDL-C appears outside a plausible range. Verify the value and unit.");
+}
+
+if(triglycerides!==null&&(triglycerides<20||triglycerides>5000)){
+errors.push("Triglycerides appear outside a plausible range. Verify the value and unit.");
+}
+
+if(systolicBP!==null&&(systolicBP<50||systolicBP>260)){
+errors.push("Systolic blood pressure appears outside a plausible range. Verify the value.");
+}
+
+if(diastolicBP!==null&&(diastolicBP<25||diastolicBP>160)){
+errors.push("Diastolic blood pressure appears outside a plausible range. Verify the value.");
+}
+
+if(sodium!==null&&(sodium<105||sodium>170)){
+errors.push("Serum sodium appears outside a plausible range. Verify the value.");
+}
+
+if(potassium!==null&&(potassium<1.5||potassium>8)){
+errors.push("Serum potassium appears outside a plausible range. Verify the value.");
+}
+
+if(creatinine!==null&&(creatinine<0.1||creatinine>20)){
+errors.push("Serum creatinine appears outside a plausible range. Verify the value.");
+}
+
+if(eGFR!==null&&(eGFR<2||eGFR>180)){
+errors.push("eGFR appears outside a plausible range. Verify the value.");
+}
+
+if(urineACR!==null&&(urineACR<0||urineACR>5000)){
+errors.push("Urine ACR appears outside a plausible range. Verify the value.");
+}
+
+if(alt!==null&&(alt<1||alt>5000)){
+errors.push("ALT appears outside a plausible range. Verify the value.");
+}
+
+if(ast!==null&&(ast<1||ast>5000)){
+errors.push("AST appears outside a plausible range. Verify the value.");
+}
+
+if(alkalinePhosphatase!==null&&(alkalinePhosphatase<5||alkalinePhosphatase>5000)){
+errors.push("Alkaline phosphatase appears outside a plausible range. Verify the value.");
+}
+
+if(bilirubin!==null&&(bilirubin<0.1||bilirubin>30)){
+errors.push("Total bilirubin appears outside a plausible range. Verify the value.");
+}
+
+if(hemoglobin!==null&&(hemoglobin<3||hemoglobin>22)){
+errors.push("Hemoglobin appears outside a plausible range. Verify the value.");
+}
+
+if(whiteBloodCells!==null&&(whiteBloodCells<0.2||whiteBloodCells>100)){
+errors.push("WBC appears outside a plausible range. Verify the value.");
+}
+
+if(platelets!==null&&(platelets<5||platelets>1000)){
+errors.push("Platelet count appears outside a plausible range. Verify the value.");
+}
+
+if(waist!==null&&(waist<40||waist>180)){
+errors.push("Waist circumference appears outside a plausible range. Verify the value.");
+}
+
+const medications=getAllMedications();
+
+medications.forEach(function(medication,index){
+const medicationNumber=index+1;
+
+if(medication.name.length<3){
+errors.push("Medication "+medicationNumber+": Enter a valid medication name.");
+}
+
+if(/\d/.test(medication.name)){
+errors.push("Medication "+medicationNumber+": Remove numbers from the medication name.");
+}
+
+if(medication.dose!==""){
+const dosePattern=/^\s*\d+(\.\d+)?\s*(mg|mcg|g|iu|units?|ml)\s*$/i;
+
+if(!dosePattern.test(medication.dose)){
+errors.push("Medication "+medicationNumber+": Enter the dose in a clear format, such as 500 mg, 10 mg, 1 g, or 1000 IU.");
+}
+}
+
+const requiresRenalReview=
+medication.name.toLowerCase().includes("metformin")||
+medication.name.toLowerCase().includes("sitagliptin")||
+medication.name.toLowerCase().includes("glibenclamide")||
+medication.name.toLowerCase().includes("glipizide")||
+medication.name.toLowerCase().includes("glyburide");
+
+if(requiresRenalReview&&eGFR===null){
+errors.push("Medication "+medicationNumber+": Enter eGFR to assess renal dosing safety.");
+}
+
+const requiresTDM=
+medication.name.toLowerCase().includes("vancomycin")||
+medication.name.toLowerCase().includes("digoxin")||
+medication.name.toLowerCase().includes("theophylline")||
+medication.name.toLowerCase().includes("phenytoin")||
+medication.name.toLowerCase().includes("tacrolimus")||
+medication.name.toLowerCase().includes("cyclosporine")||
+medication.name.toLowerCase().includes("linezolid")||
+medication.name.toLowerCase().includes("fluconazole");
+
+if(requiresTDM&&medication.level!==null&&medication.levelTime===null){
+errors.push("Medication "+medicationNumber+": Enter the time after the last dose when the drug level was drawn.");
+}
+
+if(requiresTDM&&medication.level!==null&&medication.levelUnit===""){
+errors.push("Medication "+medicationNumber+": Select the unit for the measured drug level.");
+}
+});
+
+return errors;
+}
+
+function confirmCriticalValues(){
+const criticalItems=[];
+
+const fastingGlucose=get("fg");
+const glucoseUnit=document.getElementById("glucoseUnit").value;
+const glucose=toMgDl(fastingGlucose,glucoseUnit,"glucose");
+const potassium=get("k");
+const sodium=get("na");
+const creatinine=get("cr");
+const eGFR=get("egfr");
+const urineACR=get("acr");
+const ldl=get("ldl");
+const triglycerides=get("tg");
+const systolicBP=get("sbp");
+const diastolicBP=get("dbp");
+const hemoglobin=get("hgb");
+const whiteBloodCells=get("wbc");
+const platelets=get("plt");
+
+if(glucose!==null&&(glucose<54||glucose>=400)){
+criticalItems.push("Fasting glucose: "+glucose+" mg/dL equivalent");
+}
+
+if(potassium!==null&&(potassium>=6||potassium<=2.5)){
+criticalItems.push("Serum potassium: "+potassium+" mmol/L");
+}
+
+if(sodium!==null&&(sodium<=120||sodium>=160)){
+criticalItems.push("Serum sodium: "+sodium+" mmol/L");
+}
+
+if(creatinine!==null&&creatinine>=4){
+criticalItems.push("Serum creatinine: "+creatinine+" mg/dL");
+}
+
+if(eGFR!==null&&eGFR<15){
+criticalItems.push("eGFR: "+eGFR+" mL/min/1.73 m²");
+}
+
+if(urineACR!==null&&urineACR>=300){
+criticalItems.push("Urine ACR: "+urineACR+" mg/g");
+}
+
+if(ldl!==null&&ldl>=190){
+criticalItems.push("LDL-C: "+ldl+" mg/dL equivalent");
+}
+
+if(triglycerides!==null&&triglycerides>=500){
+criticalItems.push("Triglycerides: "+triglycerides+" mg/dL equivalent");
+}
+
+if((systolicBP!==null&&systolicBP>=180)||(diastolicBP!==null&&diastolicBP>=120)){
+criticalItems.push("Blood pressure: "+(systolicBP||"")+"/"+(diastolicBP||"")+" mm Hg");
+}
+
+if(hemoglobin!==null&&hemoglobin<7){
+criticalItems.push("Hemoglobin: "+hemoglobin+" g/dL");
+}
+
+if(whiteBloodCells!==null&&(whiteBloodCells<1||whiteBloodCells>=30)){
+criticalItems.push("WBC: "+whiteBloodCells+" ×10³/µL");
+}
+
+if(platelets!==null&&platelets<20){
+criticalItems.push("Platelets: "+platelets+" ×10³/µL");
+}
+
+if(criticalItems.length===0){
+return true;
+}
+
+const message=
+"The following values are critical or potentially dangerous:\n\n"+
+criticalItems.join("\n")+
+"\n\nAre you sure these values are correct?";
+
+return confirm(message);
+}
+
+function startAnalysis(){
+const errors=validateInputsBeforeAnalysis();
+
+if(errors.length>0){
+alert("Please correct the following before analysis:\n\n"+errors.join("\n"));
+return;
+}
+
+if(!confirmCriticalValues()){
+return;
+}
+
+analyze();
+}
+
 function getClinicalPriority(criticalCount){
 const chestPain=document.getElementById("chestPain").value;
 const shortnessBreath=document.getElementById("shortnessBreath").value;
@@ -650,19 +921,6 @@ message:priorityMessage
 }
 
 function analyze(){
-let invalidInput=null;
-
-document.querySelectorAll("input").forEach(function(input){
-if(!input.checkValidity()&&!invalidInput){
-invalidInput=input;
-}
-});
-
-if(invalidInput){
-invalidInput.reportValidity();
-return;
-}
-
 const outputElement=document.getElementById("output");
 
 if(!outputElement){
@@ -697,7 +955,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.7.0<br>
+<strong>Rule version:</strong> 1.7.1<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -1247,7 +1505,7 @@ const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=
 original+
 medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.7.0</strong> — For clinician review only.</p>";
+"<p><strong>CardioMetabolic LabCheck v1.7.1</strong> — For clinician review only.</p>";
 
 window.print();
 
