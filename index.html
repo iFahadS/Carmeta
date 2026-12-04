@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.7.2</title>
+<title>CardioMetabolic LabCheck v1.8</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -35,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.7.2</div>
+<div class="version">Version 1.8.0</div>
 </header>
 
 <main>
@@ -425,6 +425,8 @@ timing and steady-state conditions are confirmed. This prototype does not interp
 <button class="secondary" onclick="loadCase()">Load saved case</button>
 <button class="secondary" onclick="clearCase()">Clear</button>
 <button class="secondary" onclick="printReport()">Print / Save as PDF</button>
+<button class="secondary" onclick="copyReport()">Copy report</button>
+<button class="secondary" onclick="downloadReport()">Download report</button>
 
 <p class="note">
 This tool provides structured clinical decision support only. It does not provide a final
@@ -440,11 +442,11 @@ diagnosis and does not replace clinical judgment, laboratory confirmation, or pr
 </main>
 
 <footer>
-CardioMetabolic LabCheck v1.7.2 — Rules reviewed: 2026-11-30
+CardioMetabolic LabCheck v1.8.0 — Rules reviewed: 2026-11-30
 </footer>
 
 <script>
-const APP_VERSION="1.7.2";
+const APP_VERSION="1.8.0";
 const RULE_DATE="2026-11-30";
 
 let medicationCounter=0;
@@ -977,6 +979,146 @@ return;
 analyze();
 }
 
+function buildClinicalSummary(criticalCount,clinicalPriority){
+const age=get("age");
+const sex=document.getElementById("sex").value;
+const glucoseUnit=document.getElementById("glucoseUnit").value;
+const lipidUnit=document.getElementById("lipidUnit").value;
+
+const fastingGlucose=toMgDl(get("fg"),glucoseUnit,"glucose");
+const hba1c=get("a1c");
+const ldl=toMgDl(get("ldl"),lipidUnit,"lipid");
+const hdl=toMgDl(get("hdl"),lipidUnit,"lipid");
+const triglycerides=toMgDl(get("tg"),lipidUnit,"lipid");
+const systolicBP=get("sbp");
+const diastolicBP=get("dbp");
+const potassium=get("k");
+const sodium=get("na");
+const eGFR=get("egfr");
+const urineACR=get("acr");
+const alt=get("alt");
+const ast=get("ast");
+
+let summary="";
+
+if(age!==null){
+summary+="A "+age+"-year-old "+sex+" patient ";
+}else{
+summary+="A patient ";
+}
+
+let findings=[];
+
+if(fastingGlucose!==null){
+if(fastingGlucose<100){
+findings.push("fasting glucose within the usual non-diabetes range");
+}else if(fastingGlucose<126){
+findings.push("prediabetes-range fasting glucose");
+}else{
+findings.push("diabetes-range fasting glucose");
+}
+}
+
+if(hba1c!==null){
+if(hba1c>=6.5){
+findings.push("HbA1c in the diabetes range");
+}else if(hba1c>=5.7){
+findings.push("HbA1c in the prediabetes range");
+}
+}
+
+if(ldl!==null){
+if(ldl>=190){
+findings.push("very high LDL-C");
+}else if(ldl>=100){
+findings.push("elevated LDL-C");
+}
+}
+
+if(triglycerides!==null&&triglycerides>=150){
+findings.push("elevated triglycerides");
+}
+
+if(hdl!==null){
+const target=sex==="male"?40:50;
+if(hdl<target){
+findings.push("low HDL-C");
+}
+}
+
+if(systolicBP!==null||diastolicBP!==null){
+if(systolicBP>=180||diastolicBP>=120){
+findings.push("severe hypertension-range blood pressure");
+}else if(systolicBP>=130||diastolicBP>=80){
+findings.push("elevated blood pressure");
+}
+}
+
+if(potassium!==null){
+if(potassium>=6||potassium<=2.5){
+findings.push("critically abnormal serum potassium");
+}else if(potassium>5){
+findings.push("hyperkalemia");
+}else if(potassium<3.5){
+findings.push("hypokalemia");
+}
+}
+
+if(sodium!==null){
+if(sodium<=120||sodium>=160){
+findings.push("critically abnormal serum sodium");
+}else if(sodium<135){
+findings.push("hyponatremia");
+}else if(sodium>145){
+findings.push("hypernatremia");
+}
+}
+
+if(eGFR!==null){
+if(eGFR<15){
+findings.push("severely reduced eGFR");
+}else if(eGFR<60){
+findings.push("reduced eGFR");
+}
+}
+
+if(urineACR!==null&&urineACR>=30){
+findings.push("albuminuria");
+}
+
+if(alt!==null||ast!==null){
+const higher=Math.max(alt===null?0:alt,ast===null?0:ast);
+
+if(higher>=1000){
+findings.push("markedly elevated aminotransferases");
+}else if(higher>40){
+findings.push("elevated aminotransferases");
+}
+}
+
+if(findings.length===0){
+summary+="has no abnormal laboratory pattern identified from the entered parameters.";
+}else{
+summary+="has "+findings.join(", ")+".";
+}
+
+summary+=" Clinical priority is "+clinicalPriority.priority+".";
+
+const medicationAlerts=getMedicationAlerts();
+
+if(medicationAlerts.length>0){
+summary+=" Medication review identified "+medicationAlerts.length+" safety or verification item(s).";
+}else{
+summary+=" No medication safety items were identified from the entered medications.";
+}
+
+if(criticalCount>0){
+summary+=" "+criticalCount+" critical laboratory value(s) require urgent professional review.";
+}
+
+return summary;
+}
+
 function getClinicalPriority(criticalCount){
 const chestPain=document.getElementById("chestPain").value;
 const shortnessBreath=document.getElementById("shortnessBreath").value;
@@ -1083,7 +1225,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.7.2<br>
+<strong>Rule version:</strong> 1.8.0<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -1323,6 +1465,12 @@ output+=`<div class="result critical">⚠️ ${critical} critical value(s) detec
 }
 
 const clinicalPriority=getClinicalPriority(critical);
+const clinicalSummary=buildClinicalSummary(critical,clinicalPriority);
+
+output+=`<h3>Smart clinical summary</h3>
+<div class="result amber">
+${clinicalSummary}
+</div>`;
 
 output+=`<h3>Clinical priority</h3>
 <div class="result ${clinicalPriority.color}">
@@ -1615,34 +1763,105 @@ document.getElementById("output").innerHTML=
 "<h2>Interpretation</h2><p>Enter available values and select <strong>Analyze results</strong>.</p>";
 }
 
+function buildPlainTextReport(){
+const criticalCount=document.querySelectorAll(".critical").length;
+const clinicalPriority=getClinicalPriority(criticalCount);
+const clinicalSummary=buildClinicalSummary(criticalCount,clinicalPriority);
+const medicationAlerts=getMedicationAlerts();
+
+let report="CARDIOMETABOLIC LABCHECK — CLINICAL REVIEW REPORT\n";
+report+="Generated: "+new Date().toLocaleString()+"\n";
+report+="App version: "+APP_VERSION+"\n";
+report+="Rule version: 1.8.0\n";
+report+="Rules last reviewed: "+RULE_DATE+"\n\n";
+
+report+="SMART CLINICAL SUMMARY\n";
+report+=clinicalSummary+"\n\n";
+
+report+="CLINICAL PRIORITY\n";
+report+=clinicalPriority.priority+"\n";
+report+=clinicalPriority.message+"\n\n";
+
+report+="INTERPRETATION\n";
+report+=document.getElementById("output").innerText+"\n\n";
+
+report+="MEDICATION SAFETY REVIEW\n";
+
+if(medicationAlerts.length>0){
+medicationAlerts.forEach(function(alert){
+report+="- "+alert+"\n";
+});
+}else{
+report+="- No medications entered.\n";
+}
+
+report+="\nDISCLAIMER\n";
+report+="This report is for clinician decision support only. It does not replace clinical judgment, laboratory confirmation, or professional medical assessment.\n";
+
+return report;
+}
+
 function printReport(){
-const alerts=getMedicationAlerts();
-let medicationSection="";
+const criticalCount=document.querySelectorAll(".critical").length;
+const clinicalPriority=getClinicalPriority(criticalCount);
+const clinicalSummary=buildClinicalSummary(criticalCount,clinicalPriority);
+const medicationAlerts=getMedicationAlerts();
 
-if(alerts.length>0){
-medicationSection="<h3>Medication safety review</h3><ul>";
+let report="<h2>CardioMetabolic LabCheck — Clinical Review Report</h2>";
+report+="<p><strong>Generated:</strong> "+new Date().toLocaleString()+"</p>";
+report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 1.8.0<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
 
-alerts.forEach(function(alert){
-medicationSection+="<li>"+alert+"</li>";
+report+="<h3>Smart clinical summary</h3><p>"+clinicalSummary+"</p>";
+
+report+="<h3>Clinical priority</h3><p><strong>"+clinicalPriority.priority+"</strong><br>"+clinicalPriority.message+"</p>";
+
+report+="<h3>Interpretation</h3>"+document.getElementById("output").innerHTML;
+
+if(medicationAlerts.length>0){
+report+="<h3>Medication safety review</h3><ul>";
+
+medicationAlerts.forEach(function(alert){
+report+="<li>"+alert+"</li>";
 });
 
-medicationSection+="</ul>";
+report+="</ul>";
 }else{
-medicationSection="<h3>Medication safety review</h3><p>No medications entered.</p>";
+report+="<h3>Medication safety review</h3><p>No medications entered.</p>";
 }
+
+report+="<p><strong>Disclaimer:</strong> This report is for clinician decision support only. It does not replace clinical judgment, laboratory confirmation, or professional medical assessment.</p>";
 
 const original=document.getElementById("output").innerHTML;
 
-document.getElementById("output").innerHTML=
-original+
-medicationSection+
-"<p><strong>CardioMetabolic LabCheck v1.7.2</strong> — For clinician review only.</p>";
+document.getElementById("output").innerHTML=report;
 
 window.print();
 
 setTimeout(function(){
 document.getElementById("output").innerHTML=original;
 },500);
+}
+
+function copyReport(){
+const report=buildPlainTextReport();
+
+navigator.clipboard.writeText(report).then(function(){
+alert("Report copied to clipboard.");
+}).catch(function(){
+alert("Unable to copy the report. Please use Download report instead.");
+});
+}
+
+function downloadReport(){
+const report=buildPlainTextReport();
+const blob=new Blob([report],{type:"text/plain"});
+const link=document.createElement("a");
+
+link.href=URL.createObjectURL(blob);
+link.download="CardioMetabolic-LabCheck-Report.txt";
+link.click();
+
+URL.revokeObjectURL(link.href);
 }
 
 window.onload=function(){
