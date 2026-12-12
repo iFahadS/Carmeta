@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v2.0</title>
+<title>CardioMetabolic LabCheck v2.0.1</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -35,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 2.0.0</div>
+<div class="version">Version 2.0.1</div>
 </header>
 
 <main>
@@ -57,7 +57,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="fg" type="number" step="0.01" placeholder="Value">
 <select id="glucoseUnit" style="max-width:130px"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select>
 </div>
-<div class="limit">mg/dL: 20–1500 · mmol/L: 1.1–83</div>
+<div class="limit" id="fgLimit">mg/dL: 20–1500 · mmol/L: 1.1–83</div>
 </div>
 
 <div>
@@ -66,7 +66,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="a1c" type="number" step="0.1" placeholder="Value">
 <select id="a1cUnit" style="max-width:130px"><option value="%">%</option><option value="mmolmol">mmol/mol</option></select>
 </div>
-<div class="limit">%: 3–20 · mmol/mol: 9–195</div>
+<div class="limit" id="a1cLimit">%: 3–20 · mmol/mol: 9–195</div>
 </div>
 </div>
 </div>
@@ -80,12 +80,12 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="tc" type="number" step="0.01" placeholder="Value">
 <select id="lipidUnit" style="max-width:130px"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select>
 </div>
-<div class="limit">mg/dL: 50–1000 · mmol/L: 1.3–26</div>
+<div class="limit" id="tcLimit">mg/dL: 50–1000 · mmol/L: 1.3–26</div>
 </div>
 
-<div><label for="ldl">LDL-C</label><input id="ldl" type="number" step="0.01"><div class="limit">mg/dL: 10–500 · mmol/L: 0.3–13</div></div>
-<div><label for="hdl">HDL-C</label><input id="hdl" type="number" step="0.01"><div class="limit">mg/dL: 5–150 · mmol/L: 0.1–3.9</div></div>
-<div><label for="tg">Triglycerides</label><input id="tg" type="number" step="0.01"><div class="limit">mg/dL: 20–5000 · mmol/L: 0.2–56</div></div>
+<div><label for="ldl">LDL-C</label><input id="ldl" type="number" step="0.01"><div class="limit" id="ldlLimit">mg/dL: 10–500 · mmol/L: 0.3–13</div></div>
+<div><label for="hdl">HDL-C</label><input id="hdl" type="number" step="0.01"><div class="limit" id="hdlLimit">mg/dL: 5–150 · mmol/L: 0.1–3.9</div></div>
+<div><label for="tg">Triglycerides</label><input id="tg" type="number" step="0.01"><div class="limit" id="tgLimit">mg/dL: 20–5000 · mmol/L: 0.2–56</div></div>
 <div><label for="sbp">Systolic BP (mm Hg)</label><input id="sbp" type="number" min="40" max="300" step="1"><div class="limit">Hard: 40–300</div></div>
 <div><label for="dbp">Diastolic BP (mm Hg)</label><input id="dbp" type="number" min="20" max="200" step="1"><div class="limit">Hard: 20–200</div></div>
 </div>
@@ -95,8 +95,8 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div class="card">
 <h2>Renal and electrolytes</h2>
 <div class="grid">
-<div><label for="na">Serum sodium (mmol/L)</label><input id="na" type="number" step="0.1"><div class="limit">Hard: 100–180</div></div>
-<div><label for="k">Serum potassium (mmol/L)</label><input id="k" type="number" step="0.1"><div class="limit">Hard: 1–9</div></div>
+<div><label for="na">Serum sodium (mmol/L)</label><input id="na" type="number" min="100" max="180" step="0.1"><div class="limit">Hard: 100–180</div></div>
+<div><label for="k">Serum potassium (mmol/L)</label><input id="k" type="number" min="1" max="9" step="0.1"><div class="limit">Hard: 1–9</div></div>
 
 <div>
 <label for="cr">Serum creatinine</label>
@@ -104,10 +104,10 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="cr" type="number" step="0.01" placeholder="Value">
 <select id="creatinineUnit" style="max-width:130px"><option value="mgdl">mg/dL</option><option value="umol">µmol/L</option></select>
 </div>
-<div class="limit">mg/dL: 0.1–25 · µmol/L: 9–2210</div>
+<div class="limit" id="crLimit">mg/dL: 0.1–25 · µmol/L: 9–2210</div>
 </div>
 
-<div><label for="egfr">eGFR (mL/min/1.73 m²)</label><input id="egfr" type="number" step="1"><div class="limit">Hard: 1–200</div></div>
+<div><label for="egfr">eGFR (mL/min/1.73 m²)</label><input id="egfr" type="number" min="1" max="200" step="1"><div class="limit">Hard: 1–200</div></div>
 
 <div>
 <label for="acr">Urine ACR</label>
@@ -115,7 +115,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="acr" type="number" step="0.1" placeholder="Value">
 <select id="acrUnit" style="max-width:130px"><option value="mgg">mg/g</option><option value="mgmmol">mg/mmol</option></select>
 </div>
-<div class="limit">mg/g: 0–10000 · mg/mmol: 0–1131</div>
+<div class="limit" id="acrLimit">mg/g: 0–10000 · mg/mmol: 0–1131</div>
 </div>
 </div>
 </div>
@@ -123,9 +123,9 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div class="card">
 <h2>Liver function</h2>
 <div class="grid">
-<div><label for="alt">ALT (U/L)</label><input id="alt" type="number" step="0.1"><div class="limit">Hard: 0–10000</div></div>
-<div><label for="ast">AST (U/L)</label><input id="ast" type="number" step="0.1"><div class="limit">Hard: 0–10000</div></div>
-<div><label for="alp">Alkaline phosphatase (U/L)</label><input id="alp" type="number" step="0.1"><div class="limit">Hard: 0–10000</div></div>
+<div><label for="alt">ALT (U/L)</label><input id="alt" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
+<div><label for="ast">AST (U/L)</label><input id="ast" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
+<div><label for="alp">Alkaline phosphatase (U/L)</label><input id="alp" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
 
 <div>
 <label for="bili">Total bilirubin</label>
@@ -133,7 +133,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="bili" type="number" step="0.01" placeholder="Value">
 <select id="bilirubinUnit" style="max-width:130px"><option value="mgdl">mg/dL</option><option value="umol">µmol/L</option></select>
 </div>
-<div class="limit">mg/dL: 0.1–40 · µmol/L: 1.7–684</div>
+<div class="limit" id="biliLimit">mg/dL: 0.1–40 · µmol/L: 1.7–684</div>
 </div>
 </div>
 </div>
@@ -147,7 +147,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="hgb" type="number" step="0.1" placeholder="Value">
 <select id="hemoglobinUnit" style="max-width:130px"><option value="gdl">g/dL</option><option value="gl">g/L</option></select>
 </div>
-<div class="limit">g/dL: 3–22 · g/L: 30–220</div>
+<div class="limit" id="hgbLimit">g/dL: 3–22 · g/L: 30–220</div>
 </div>
 
 <div>
@@ -156,7 +156,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="wbc" type="number" step="0.1" placeholder="Value">
 <select id="wbcUnit" style="max-width:140px"><option value="10_3">×10³/µL</option><option value="10_9">×10⁹/L</option></select>
 </div>
-<div class="limit">0.2–100 in both units</div>
+<div class="limit" id="wbcLimit">0.2–100 in both units</div>
 </div>
 
 <div>
@@ -165,7 +165,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="plt" type="number" step="1" placeholder="Value">
 <select id="plateletUnit" style="max-width:140px"><option value="10_3">×10³/µL</option><option value="10_9">×10⁹/L</option></select>
 </div>
-<div class="limit">5–1000 in both units</div>
+<div class="limit" id="pltLimit">5–1000 in both units</div>
 </div>
 </div>
 </div>
@@ -212,7 +212,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 
 <div class="card">
 <h2>Follow-up and trends</h2>
-<p class="note">Each trend point stores its original unit. Comparisons automatically convert the previous value to the current unit.</p>
+<p class="note">Each trend point stores its original unit. Comparisons convert the previous value to the current unit. Invalid values outside the hard unit limits are rejected.</p>
 <button class="secondary" onclick="saveTrendPoint()">Save current values as trend point</button>
 <button class="secondary" onclick="clearTrends()">Clear trend history</button>
 <div id="trendOutput" class="note">No trend data saved yet.</div>
@@ -227,7 +227,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <input id="waist" type="number" step="0.1" placeholder="Value">
 <select id="waistUnit" style="max-width:110px"><option value="cm">cm</option><option value="in">in</option></select>
 </div>
-<div class="limit">cm: 40–200 · in: 15.7–78.7</div>
+<div class="limit" id="waistLimit">cm: 40–200 · in: 15.7–78.7</div>
 </div>
 </div>
 </div>
@@ -251,93 +251,44 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 
 </main>
 
-<footer>CardioMetabolic LabCheck v2.0.0 — Rules reviewed: 2026-12-12</footer>
+<footer>CardioMetabolic LabCheck v2.0.1 — Rules reviewed: 2026-12-12</footer>
 
 <script>
-const APP_VERSION="2.0.0";
+const APP_VERSION="2.0.1";
 const RULE_DATE="2026-12-12";
 let medicationCounter=0;
 
 const ANALYTES={
-glucose:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:20,max:1500},
-mmol:{label:"mmol/L",to:v=>v*18.018,from:v=>v/18.018,min:1.1,max:83}
-}
-},
-a1c:{
-units:{
-"%":{label:"%",to:v=>v,from:v=>v,min:3,max:20},
-mmolmol:{label:"mmol/mol",to:v=>(v/10.929)+2.15,from:v=>(v-2.15)*10.929,min:9,max:195}
-}
-},
-cholesterol:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:50,max:1000},
-mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:1.3,max:26}
-}
-},
-ldl:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:10,max:500},
-mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:0.3,max:13}
-}
-},
-hdl:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:5,max:150},
-mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:0.1,max:3.9}
-}
-},
-triglycerides:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:20,max:5000},
-mmol:{label:"mmol/L",to:v=>v*88.57,from:v=>v/88.57,min:0.2,max:56}
-}
-},
-creatinine:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:0.1,max:25},
-umol:{label:"µmol/L",to:v=>v/88.4,from:v=>v*88.4,min:9,max:2210}
-}
-},
-bilirubin:{
-units:{
-mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:0.1,max:40},
-umol:{label:"µmol/L",to:v=>v/17.1,from:v=>v*17.1,min:1.7,max:684}
-}
-},
-hemoglobin:{
-units:{
-gdl:{label:"g/dL",to:v=>v,from:v=>v,min:3,max:22},
-gl:{label:"g/L",to:v=>v/10,from:v=>v*10,min:30,max:220}
-}
-},
-wbc:{
-units:{
-"10_3":{label:"×10³/µL",to:v=>v,from:v=>v,min:0.2,max:100},
-"10_9":{label:"×10⁹/L",to:v=>v,from:v=>v,min:0.2,max:100}
-}
-},
-platelets:{
-units:{
-"10_3":{label:"×10³/µL",to:v=>v,from:v=>v,min:5,max:1000},
-"10_9":{label:"×10⁹/L",to:v=>v,from:v=>v,min:5,max:1000}
-}
-},
-acr:{
-units:{
-mgg:{label:"mg/g",to:v=>v,from:v=>v,min:0,max:10000},
-mgmmol:{label:"mg/mmol",to:v=>v*8.84,from:v=>v/8.84,min:0,max:1131}
-}
-},
-waist:{
-units:{
-cm:{label:"cm",to:v=>v,from:v=>v,min:40,max:200},
-in:{label:"in",to:v=>v*2.54,from:v=>v/2.54,min:15.7,max:78.7}
-}
-}
+glucose:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:20,max:1500},mmol:{label:"mmol/L",to:v=>v*18.018,from:v=>v/18.018,min:1.1,max:83}}},
+a1c:{units:{"%":{label:"%",to:v=>v,from:v=>v,min:3,max:20},mmolmol:{label:"mmol/mol",to:v=>(v/10.929)+2.15,from:v=>(v-2.15)*10.929,min:9,max:195}}},
+cholesterol:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:50,max:1000},mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:1.3,max:26}}},
+ldl:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:10,max:500},mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:0.3,max:13}}},
+hdl:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:5,max:150},mmol:{label:"mmol/L",to:v=>v*38.67,from:v=>v/38.67,min:0.1,max:3.9}}},
+triglycerides:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:20,max:5000},mmol:{label:"mmol/L",to:v=>v*88.57,from:v=>v/88.57,min:0.2,max:56}}},
+creatinine:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:0.1,max:25},umol:{label:"µmol/L",to:v=>v/88.4,from:v=>v*88.4,min:9,max:2210}}},
+bilirubin:{units:{mgdl:{label:"mg/dL",to:v=>v,from:v=>v,min:0.1,max:40},umol:{label:"µmol/L",to:v=>v/17.1,from:v=>v*17.1,min:1.7,max:684}}},
+hemoglobin:{units:{gdl:{label:"g/dL",to:v=>v,from:v=>v,min:3,max:22},gl:{label:"g/L",to:v=>v/10,from:v=>v*10,min:30,max:220}}},
+wbc:{units:{"10_3":{label:"×10³/µL",to:v=>v,from:v=>v,min:0.2,max:100},"10_9":{label:"×10⁹/L",to:v=>v,from:v=>v,min:0.2,max:100}}},
+platelets:{units:{"10_3":{label:"×10³/µL",to:v=>v,from:v=>v,min:5,max:1000},"10_9":{label:"×10⁹/L",to:v=>v,from:v=>v,min:5,max:1000}}},
+acr:{units:{mgg:{label:"mg/g",to:v=>v,from:v=>v,min:0,max:10000},mgmmol:{label:"mg/mmol",to:v=>v*8.84,from:v=>v/8.84,min:0,max:1131}}},
+waist:{units:{cm:{label:"cm",to:v=>v,from:v=>v,min:40,max:200},in:{label:"in",to:v=>v*2.54,from:v=>v/2.54,min:15.7,max:78.7}}}
 };
+
+const UNIT_BINDINGS=[
+{input:"fg",analyte:"glucose",unit:"glucoseUnit",limit:"fgLimit"},
+{input:"a1c",analyte:"a1c",unit:"a1cUnit",limit:"a1cLimit"},
+{input:"tc",analyte:"cholesterol",unit:"lipidUnit",limit:"tcLimit"},
+{input:"ldl",analyte:"ldl",unit:"lipidUnit",limit:"ldlLimit"},
+{input:"hdl",analyte:"hdl",unit:"lipidUnit",limit:"hdlLimit"},
+{input:"tg",analyte:"triglycerides",unit:"lipidUnit",limit:"tgLimit"},
+{input:"cr",analyte:"creatinine",unit:"creatinineUnit",limit:"crLimit"},
+{input:"bili",analyte:"bilirubin",unit:"bilirubinUnit",limit:"biliLimit"},
+{input:"hgb",analyte:"hemoglobin",unit:"hemoglobinUnit",limit:"hgbLimit"},
+{input:"wbc",analyte:"wbc",unit:"wbcUnit",limit:"wbcLimit"},
+{input:"plt",analyte:"platelets",unit:"plateletUnit",limit:"pltLimit"},
+{input:"acr",analyte:"acr",unit:"acrUnit",limit:"acrLimit"},
+{input:"waist",analyte:"waist",unit:"waistUnit",limit:"waistLimit"}
+];
 
 function get(id){
 const value=document.getElementById(id).value;
@@ -352,8 +303,7 @@ function convertValue(value,analyte,fromUnit,toUnit){
 if(value===null||value===undefined)return null;
 const from=unitDefinition(analyte,fromUnit)||unitDefinition(analyte,Object.keys(ANALYTES[analyte].units)[0]);
 const to=unitDefinition(analyte,toUnit)||unitDefinition(analyte,Object.keys(ANALYTES[analyte].units)[0]);
-const canonical=from.to(value);
-return to.from(canonical);
+return to.from(from.to(value));
 }
 
 function validateUnitValue(analyte,value,unitId,label){
@@ -362,15 +312,50 @@ const def=unitDefinition(analyte,unitId);
 if(!def)return label+": select a valid unit.";
 
 if(value<def.min||value>def.max){
-const alternatives=Object.keys(ANALYTES[analyte].units).filter(u=>u!==unitId).map(u=>{
-const alt=ANALYTES[analyte].units[u];
-return alt.label+" ("+alt.min+"–"+alt.max+")";
-}).join(" or ");
-
-return label+" appears outside the plausible range for "+def.label+" ("+def.min+"–"+def.max+"). Verify the value or unit. Expected range in other unit: "+alternatives+".";
+return label+" is outside the hard limit for "+def.label+" ("+def.min+"–"+def.max+"). The entered value was not accepted.";
 }
 
 return null;
+}
+
+function applyUnitLimits(){
+UNIT_BINDINGS.forEach(function(binding){
+const input=document.getElementById(binding.input);
+const unitSelect=document.getElementById(binding.unit);
+const limitLabel=document.getElementById(binding.limit);
+if(!input||!unitSelect||!limitLabel)return;
+
+const def=unitDefinition(binding.analyte,unitSelect.value);
+input.min=def.min;
+input.max=def.max;
+input.setAttribute("aria-describedby",binding.limit);
+
+const allUnits=Object.keys(ANALYTES[binding.analyte].units)
+.filter(u=>u!==unitSelect.value)
+.map(u=>{
+const alt=ANALYTES[binding.analyte].units[u];
+return alt.label+": "+alt.min+"–"+alt.max;
+}).join(" · ");
+
+limitLabel.textContent=def.label+": "+def.min+"–"+def.max+(allUnits?" · "+allUnits:"");
+});
+
+document.getElementById("na").setAttribute("min","100");
+document.getElementById("na").setAttribute("max","180");
+document.getElementById("k").setAttribute("min","1");
+document.getElementById("k").setAttribute("max","9");
+document.getElementById("sbp").setAttribute("min","40");
+document.getElementById("sbp").setAttribute("max","300");
+document.getElementById("dbp").setAttribute("min","20");
+document.getElementById("dbp").setAttribute("max","200");
+document.getElementById("egfr").setAttribute("min","1");
+document.getElementById("egfr").setAttribute("max","200");
+document.getElementById("alt").setAttribute("min","0");
+document.getElementById("alt").setAttribute("max","10000");
+document.getElementById("ast").setAttribute("min","0");
+document.getElementById("ast").setAttribute("max","10000");
+document.getElementById("alp").setAttribute("min","0");
+document.getElementById("alp").setAttribute("max","10000");
 }
 
 function box(text,level){
@@ -433,49 +418,33 @@ levelTime:get("medLevelTime"+id)
 return medications;
 }
 
-function validateInputsBeforeAnalysis(){
+function validateAllValues(){
 const errors=[];
 
-const glucoseUnit=document.getElementById("glucoseUnit").value;
-const a1cUnit=document.getElementById("a1cUnit").value;
-const lipidUnit=document.getElementById("lipidUnit").value;
-const creatinineUnit=document.getElementById("creatinineUnit").value;
-const bilirubinUnit=document.getElementById("bilirubinUnit").value;
-const hemoglobinUnit=document.getElementById("hemoglobinUnit").value;
-const wbcUnit=document.getElementById("wbcUnit").value;
-const plateletUnit=document.getElementById("plateletUnit").value;
-const acrUnit=document.getElementById("acrUnit").value;
-const waistUnit=document.getElementById("waistUnit").value;
-
-const checks=[
-["glucose",get("fg"),glucoseUnit,"Fasting glucose"],
-["a1c",get("a1c"),a1cUnit,"HbA1c"],
-["cholesterol",get("tc"),lipidUnit,"Total cholesterol"],
-["ldl",get("ldl"),lipidUnit,"LDL-C"],
-["hdl",get("hdl"),lipidUnit,"HDL-C"],
-["triglycerides",get("tg"),lipidUnit,"Triglycerides"],
-["creatinine",get("cr"),creatinineUnit,"Serum creatinine"],
-["bilirubin",get("bili"),bilirubinUnit,"Total bilirubin"],
-["hemoglobin",get("hgb"),hemoglobinUnit,"Hemoglobin"],
-["wbc",get("wbc"),wbcUnit,"WBC"],
-["platelets",get("plt"),plateletUnit,"Platelets"],
-["acr",get("acr"),acrUnit,"Urine ACR"],
-["waist",get("waist"),waistUnit,"Waist circumference"]
-];
-
-checks.forEach(function(check){
-const error=validateUnitValue(check[0],check[1],check[2],check[3]);
+UNIT_BINDINGS.forEach(function(binding){
+const error=validateUnitValue(
+binding.analyte,
+get(binding.input),
+document.getElementById(binding.unit).value,
+document.querySelector("label[for='"+binding.input+"']").textContent
+);
 if(error)errors.push(error);
 });
 
-if(get("na")!==null&&(get("na")<100||get("na")>180))errors.push("Serum sodium appears outside the plausible range (100–180 mmol/L).");
-if(get("k")!==null&&(get("k")<1||get("k")>9))errors.push("Serum potassium appears outside the plausible range (1–9 mmol/L).");
-if(get("sbp")!==null&&(get("sbp")<40||get("sbp")>300))errors.push("Systolic blood pressure appears outside the plausible range (40–300 mm Hg).");
-if(get("dbp")!==null&&(get("dbp")<20||get("dbp")>200))errors.push("Diastolic blood pressure appears outside the plausible range (20–200 mm Hg).");
-if(get("egfr")!==null&&(get("egfr")<1||get("egfr")>200))errors.push("eGFR appears outside the plausible range (1–200 mL/min/1.73 m²).");
-if(get("alt")!==null&&(get("alt")<0||get("alt")>10000))errors.push("ALT appears outside the plausible range (0–10000 U/L).");
-if(get("ast")!==null&&(get("ast")<0||get("ast")>10000))errors.push("AST appears outside the plausible range (0–10000 U/L).");
-if(get("alp")!==null&&(get("alp")<0||get("alp")>10000))errors.push("Alkaline phosphatase appears outside the plausible range (0–10000 U/L).");
+if(get("na")!==null&&(get("na")<100||get("na")>180))errors.push("Serum sodium is outside the hard limit (100–180 mmol/L).");
+if(get("k")!==null&&(get("k")<1||get("k")>9))errors.push("Serum potassium is outside the hard limit (1–9 mmol/L).");
+if(get("sbp")!==null&&(get("sbp")<40||get("sbp")>300))errors.push("Systolic blood pressure is outside the hard limit (40–300 mm Hg).");
+if(get("dbp")!==null&&(get("dbp")<20||get("dbp")>200))errors.push("Diastolic blood pressure is outside the hard limit (20–200 mm Hg).");
+if(get("egfr")!==null&&(get("egfr")<1||get("egfr")>200))errors.push("eGFR is outside the hard limit (1–200 mL/min/1.73 m²).");
+if(get("alt")!==null&&(get("alt")<0||get("alt")>10000))errors.push("ALT is outside the hard limit (0–10000 U/L).");
+if(get("ast")!==null&&(get("ast")<0||get("ast")>10000))errors.push("AST is outside the hard limit (0–10000 U/L).");
+if(get("alp")!==null&&(get("alp")<0||get("alp")>10000))errors.push("Alkaline phosphatase is outside the hard limit (0–10000 U/L).");
+
+return errors;
+}
+
+function validateInputsBeforeAnalysis(){
+const errors=validateAllValues();
 
 const doseLimits={
 metformin:{mg:{min:250,max:3000},g:{min:0.25,max:3}},
@@ -532,7 +501,7 @@ if(medicationName.includes(drug))selectedLimit=doseLimits[drug];
 if(medication.doseValue!==null&&medication.doseUnit!==""&&selectedLimit&&selectedLimit[medication.doseUnit]){
 const limit=selectedLimit[medication.doseUnit];
 if(medication.doseValue<limit.min||medication.doseValue>limit.max){
-errors.push("Medication "+medicationNumber+": "+medication.name+" "+medication.doseValue+" "+medication.doseUnit+" appears outside the usual adult dose range ("+limit.min+"–"+limit.max+" "+medication.doseUnit+"). Verify the prescribed dose.");
+errors.push("Medication "+medicationNumber+": "+medication.name+" "+medication.doseValue+" "+medication.doseUnit+" is outside the usual adult dose range ("+limit.min+"–"+limit.max+" "+medication.doseUnit+").");
 }
 }
 
@@ -549,21 +518,21 @@ return errors;
 
 function confirmCriticalValues(){
 const criticalItems=[];
-
 const fg=convertValue(get("fg"),"glucose",document.getElementById("glucoseUnit").value,"mgdl");
 const a1c=convertValue(get("a1c"),"a1c",document.getElementById("a1cUnit").value,"%");
-const k=get("k");
-const na=get("na");
 const cr=convertValue(get("cr"),"creatinine",document.getElementById("creatinineUnit").value,"mgdl");
-const egfr=get("egfr");
 const acr=convertValue(get("acr"),"acr",document.getElementById("acrUnit").value,"mgg");
-const ldl=convertValue(get("ldl"),"cholesterol",document.getElementById("lipidUnit").value,"mgdl");
+const ldl=convertValue(get("ldl"),"ldl",document.getElementById("lipidUnit").value,"mgdl");
 const tg=convertValue(get("tg"),"triglycerides",document.getElementById("lipidUnit").value,"mgdl");
-const sbp=get("sbp");
-const dbp=get("dbp");
 const hgb=convertValue(get("hgb"),"hemoglobin",document.getElementById("hemoglobinUnit").value,"gdl");
 const wbc=convertValue(get("wbc"),"wbc",document.getElementById("wbcUnit").value,"10_3");
 const plt=convertValue(get("plt"),"platelets",document.getElementById("plateletUnit").value,"10_3");
+
+const k=get("k");
+const na=get("na");
+const sbp=get("sbp");
+const dbp=get("dbp");
+const egfr=get("egfr");
 
 if(fg!==null&&(fg<54||fg>=400))criticalItems.push("Fasting glucose: "+fg.toFixed(1)+" mg/dL equivalent");
 if(a1c!==null&&a1c>=10)criticalItems.push("HbA1c: "+a1c.toFixed(1)+"%");
@@ -587,7 +556,7 @@ return confirm("The following values are critical or potentially dangerous:\n\n"
 function startAnalysis(){
 const errors=validateInputsBeforeAnalysis();
 if(errors.length>0){
-alert("Please correct the following before analysis:\n\n"+errors.join("\n"));
+alert("The following values were not accepted:\n\n"+errors.join("\n"));
 return;
 }
 if(!confirmCriticalValues())return;
@@ -597,11 +566,57 @@ analyze();
 function getTrendData(){
 const raw=localStorage.getItem("cardiometabolicTrends");
 if(!raw)return [];
-try{return JSON.parse(raw);}catch(error){return [];}
+
+let parsed=[];
+try{parsed=JSON.parse(raw);}catch(error){return [];}
+
+const validPoints=parsed.filter(function(point){
+const units=point.units||{};
+const checks=[
+["glucose",point.fastingGlucose,units.glucose||"mgdl"],
+["a1c",point.hba1c,units.a1c||"%"],
+["cholesterol",point.totalCholesterol,units.lipid||"mgdl"],
+["ldl",point.ldl,units.lipid||"mgdl"],
+["hdl",point.hdl,units.lipid||"mgdl"],
+["triglycerides",point.triglycerides,units.lipid||"mgdl"],
+["creatinine",point.creatinine,units.creatinine||"mgdl"],
+["bilirubin",point.bilirubin,units.bilirubin||"mgdl"],
+["hemoglobin",point.hemoglobin,units.hemoglobin||"gdl"],
+["wbc",point.wbc,units.wbc||"10_3"],
+["platelets",point.platelets,units.platelets||"10_3"],
+["acr",point.urineACR,units.acr||"mgg"],
+["waist",point.waist,units.waist||"cm"]
+];
+
+for(let i=0;i<checks.length;i++){
+const analyte=checks[i][0];
+const value=checks[i][1];
+const unitId=checks[i][2];
+if(value===null||value===undefined)continue;
+if(validateUnitValue(analyte,value,unitId,analyte))return false;
+}
+
+return true;
+});
+
+if(validPoints.length!==parsed.length){
+localStorage.setItem("cardiometabolicTrends",JSON.stringify(validPoints));
+}
+
+return validPoints;
 }
 
 function saveTrendPoint(){
-const units={
+const errors=validateAllValues();
+
+if(errors.length>0){
+alert("Trend point not saved because these values are outside the hard limits:\n\n"+errors.join("\n"));
+return;
+}
+
+const point={
+timestamp:new Date().toISOString(),
+units:{
 glucose:document.getElementById("glucoseUnit").value,
 a1c:document.getElementById("a1cUnit").value,
 lipid:document.getElementById("lipidUnit").value,
@@ -612,11 +627,7 @@ wbc:document.getElementById("wbcUnit").value,
 platelets:document.getElementById("plateletUnit").value,
 acr:document.getElementById("acrUnit").value,
 waist:document.getElementById("waistUnit").value
-};
-
-const point={
-timestamp:new Date().toISOString(),
-units:units,
+},
 fastingGlucose:get("fg"),
 hba1c:get("a1c"),
 totalCholesterol:get("tc"),
@@ -658,13 +669,12 @@ const container=document.getElementById("trendOutput");
 if(!container)return;
 
 if(trends.length<2){
-container.innerHTML="No trend comparison available yet. Save at least two trend points to compare changes.";
+container.innerHTML="No valid trend comparison available yet. Save at least two valid trend points.";
 return;
 }
 
 const previous=trends[trends.length-2];
 const current=trends[trends.length-1];
-
 const currentUnits=current.units||{};
 
 const trackedValues=[
@@ -701,17 +711,15 @@ if(previousValue===null||previousValue===undefined)return;
 if(currentValue===null||currentValue===undefined)return;
 
 if(item.analyte){
-const previousUnit=(previous.units&&previous.units[
-item.analyte==="cholesterol"||item.analyte==="ldl"||item.analyte==="hdl"||item.analyte==="triglycerides"?"lipid":item.analyte
-])||Object.keys(ANALYTES[item.analyte].units)[0];
-
+let unitKey=item.analyte;
+if(["cholesterol","ldl","hdl","triglycerides"].includes(item.analyte))unitKey="lipid";
+const previousUnit=(previous.units&&previous.units[unitKey])||Object.keys(ANALYTES[item.analyte].units)[0];
 previousValue=convertValue(previousValue,item.analyte,previousUnit,item.unit);
 }
 
 const difference=currentValue-previousValue;
 const absoluteDifference=Math.abs(difference);
-let symbol="→";
-if(absoluteDifference>0.001)symbol=difference>0?"↑":"↓";
+const symbol=absoluteDifference>0.001?(difference>0?"↑":"↓"):"→";
 
 let interpretation="Change";
 if(item.lowerIsBetter===true)interpretation=difference<0?"Improvement":"Worsening";
@@ -725,46 +733,35 @@ compared++;
 
 output+="</ul>";
 
-if(compared===0)output="<p>No matching values are available in both saved points for comparison.</p>";
+if(compared===0)output="<p>No matching valid values are available in both saved points.</p>";
 
 output+="<p class=\"note\">Last saved trend point: "+new Date(current.timestamp).toLocaleString()+"</p>";
 container.innerHTML=output;
 }
 
 function canonicalValues(){
-const gUnit=document.getElementById("glucoseUnit").value;
-const aUnit=document.getElementById("a1cUnit").value;
-const lUnit=document.getElementById("lipidUnit").value;
-const cUnit=document.getElementById("creatinineUnit").value;
-const bUnit=document.getElementById("bilirubinUnit").value;
-const hUnit=document.getElementById("hemoglobinUnit").value;
-const wUnit=document.getElementById("wbcUnit").value;
-const pUnit=document.getElementById("plateletUnit").value;
-const aCrUnit=document.getElementById("acrUnit").value;
-const waUnit=document.getElementById("waistUnit").value;
-
 return {
-fg:convertValue(get("fg"),"glucose",gUnit,"mgdl"),
-a1c:convertValue(get("a1c"),"a1c",aUnit,"%"),
-tc:convertValue(get("tc"),"cholesterol",lUnit,"mgdl"),
-ldl:convertValue(get("ldl"),"ldl",lUnit,"mgdl"),
-hdl:convertValue(get("hdl"),"hdl",lUnit,"mgdl"),
-tg:convertValue(get("tg"),"triglycerides",lUnit,"mgdl"),
+fg:convertValue(get("fg"),"glucose",document.getElementById("glucoseUnit").value,"mgdl"),
+a1c:convertValue(get("a1c"),"a1c",document.getElementById("a1cUnit").value,"%"),
+tc:convertValue(get("tc"),"cholesterol",document.getElementById("lipidUnit").value,"mgdl"),
+ldl:convertValue(get("ldl"),"ldl",document.getElementById("lipidUnit").value,"mgdl"),
+hdl:convertValue(get("hdl"),"hdl",document.getElementById("lipidUnit").value,"mgdl"),
+tg:convertValue(get("tg"),"triglycerides",document.getElementById("lipidUnit").value,"mgdl"),
 sbp:get("sbp"),
 dbp:get("dbp"),
 na:get("na"),
 k:get("k"),
-cr:convertValue(get("cr"),"creatinine",cUnit,"mgdl"),
+cr:convertValue(get("cr"),"creatinine",document.getElementById("creatinineUnit").value,"mgdl"),
 egfr:get("egfr"),
-acr:convertValue(get("acr"),"acr",aCrUnit,"mgg"),
+acr:convertValue(get("acr"),"acr",document.getElementById("acrUnit").value,"mgg"),
 alt:get("alt"),
 ast:get("ast"),
 alp:get("alp"),
-bili:convertValue(get("bili"),"bilirubin",bUnit,"mgdl"),
-hgb:convertValue(get("hgb"),"hemoglobin",hUnit,"gdl"),
-wbc:convertValue(get("wbc"),"wbc",wUnit,"10_3"),
-plt:convertValue(get("plt"),"platelets",pUnit,"10_3"),
-waist:convertValue(get("waist"),"waist",waUnit,"cm")
+bili:convertValue(get("bili"),"bilirubin",document.getElementById("bilirubinUnit").value,"mgdl"),
+hgb:convertValue(get("hgb"),"hemoglobin",document.getElementById("hemoglobinUnit").value,"gdl"),
+wbc:convertValue(get("wbc"),"wbc",document.getElementById("wbcUnit").value,"10_3"),
+plt:convertValue(get("plt"),"platelets",document.getElementById("plateletUnit").value,"10_3"),
+waist:convertValue(get("waist"),"waist",document.getElementById("waistUnit").value,"cm")
 };
 }
 
@@ -917,7 +914,7 @@ const v=canonicalValues();
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 2.0.0<br>
+<strong>Rule version:</strong> 2.0.1<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -1160,14 +1157,10 @@ const fields=[
 "glucoseUnit","a1cUnit","lipidUnit","creatinineUnit","bilirubinUnit",
 "hemoglobinUnit","wbcUnit","plateletUnit","acrUnit","waistUnit",
 "fg","a1c","tc","ldl","hdl","tg","sbp","dbp",
-"na","k","cr","egfr","acr",
-"alt","ast","alp","bili",
-"hgb","wbc","plt",
+"na","k","cr","egfr","acr","alt","ast","alp","bili","hgb","wbc","plt",
 "chestPain","shortnessBreath","dizziness","palpitations",
-"weakness","edema","thirst","polyuria",
-"weightLoss","fatigue","nausea","hypoglycemiaSymptoms",
-"ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding",
-"waist"
+"weakness","edema","thirst","polyuria","weightLoss","fatigue","nausea","hypoglycemiaSymptoms",
+"ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding","waist"
 ];
 
 const data={};
@@ -1216,6 +1209,7 @@ document.getElementById("medLevelTime"+id).value=medication.levelTime===null?"":
 });
 }
 
+applyUnitLimits();
 alert("Saved case loaded.");
 }
 
@@ -1236,7 +1230,7 @@ const medicationAlerts=getMedicationAlerts();
 let report="CARDIOMETABOLIC LABCHECK — CLINICAL REVIEW REPORT\n";
 report+="Generated: "+new Date().toLocaleString()+"\n";
 report+="App version: "+APP_VERSION+"\n";
-report+="Rule version: 2.0.0\n";
+report+="Rule version: 2.0.1\n";
 report+="Rules last reviewed: "+RULE_DATE+"\n\n";
 report+="SMART CLINICAL SUMMARY\n"+clinicalSummary+"\n\n";
 report+="CLINICAL PRIORITY\n"+clinicalPriority.priority+"\n"+clinicalPriority.message+"\n\n";
@@ -1261,7 +1255,7 @@ const medicationAlerts=getMedicationAlerts();
 
 let report="<h2>CardioMetabolic LabCheck — Clinical Review Report</h2>";
 report+="<p><strong>Generated:</strong> "+new Date().toLocaleString()+"</p>";
-report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 2.0.0<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
+report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 2.0.1<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
 report+="<h3>Smart clinical summary</h3><p>"+clinicalSummary+"</p>";
 report+="<h3>Clinical priority</h3><p><strong>"+clinicalPriority.priority+"</strong><br>"+clinicalPriority.message+"</p>";
 report+="<h3>Interpretation</h3>"+document.getElementById("output").innerHTML;
@@ -1354,7 +1348,7 @@ rows.push([medication.name,medication.doseValue!==null?medication.doseValue:"",m
 rows.push([]);
 rows.push(["Generated",new Date().toLocaleString()]);
 rows.push(["App version",APP_VERSION]);
-rows.push(["Rule version","2.0.0"]);
+rows.push(["Rule version","2.0.1"]);
 
 const csvContent=rows.map(function(row){
 return row.map(function(cell){
@@ -1373,8 +1367,13 @@ URL.revokeObjectURL(link.href);
 
 window.onload=function(){
 localStorage.removeItem("cardiometabolicCase");
+applyUnitLimits();
 renderTrends();
 };
+
+document.querySelectorAll("select[id$='Unit']").forEach(function(select){
+select.addEventListener("change",applyUnitLimits);
+});
 </script>
 
 </body>
