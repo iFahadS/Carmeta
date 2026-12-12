@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v1.9</title>
+<title>CardioMetabolic LabCheck v1.9.1</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -35,7 +35,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 1.9.0</div>
+<div class="version">Version 1.9.1</div>
 </header>
 
 <main>
@@ -136,7 +136,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 
 <div class="card">
 <h2>Follow-up and trends</h2>
-<p class="note">Save the current values as a trend point, then compare them with previous readings. Trend data stays in this browser only.</p>
+<p class="note">Save the current values as a trend point, then compare them with previous readings. Each point keeps its original unit, and comparisons are converted to the current unit. Trend data stays in this browser only.</p>
 <button class="secondary" onclick="saveTrendPoint()">Save current values as trend point</button>
 <button class="secondary" onclick="clearTrends()">Clear trend history</button>
 <div id="trendOutput" class="note">No trend data saved yet.</div>
@@ -168,10 +168,10 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 
 </main>
 
-<footer>CardioMetabolic LabCheck v1.9.0 — Rules reviewed: 2026-11-30</footer>
+<footer>CardioMetabolic LabCheck v1.9.1 — Rules reviewed: 2026-11-30</footer>
 
 <script>
-const APP_VERSION="1.9.0";
+const APP_VERSION="1.9.1";
 const RULE_DATE="2026-11-30";
 let medicationCounter=0;
 
@@ -186,6 +186,23 @@ if(unit==="mgdl")return value;
 if(type==="glucose")return value*18.018;
 if(type==="lipid")return value*38.67;
 return value;
+}
+
+function fromMgDl(value,unit,type){
+if(value===null)return null;
+if(unit==="mgdl")return value;
+if(type==="glucose")return value/18.018;
+if(type==="lipid")return value/38.67;
+return value;
+}
+
+function convertValue(value,fromUnit,toUnit,type){
+if(value===null||value===undefined)return null;
+if(!fromUnit)fromUnit="mgdl";
+if(!toUnit)toUnit="mgdl";
+if(fromUnit===toUnit)return value;
+const mgdlValue=toMgDl(value,fromUnit,type);
+return fromMgDl(mgdlValue,toUnit,type);
 }
 
 function box(text,level){
@@ -428,13 +445,38 @@ function saveTrendPoint(){
 const glucoseUnit=document.getElementById("glucoseUnit").value;
 const lipidUnit=document.getElementById("lipidUnit").value;
 
+const glucoseValue=get("fg");
+const lipidValues={ldl:get("ldl"),hdl:get("hdl"),tg:get("tg")};
+
+if(glucoseValue!==null&&glucoseUnit===""){
+alert("Select the glucose unit before saving a trend point.");
+return;
+}
+
+if(glucoseValue!==null&&glucoseUnit==="mmol"&&glucoseValue>30){
+if(!confirm("Fasting glucose is entered in mmol/L but the value looks like mg/dL. Save anyway?"))return;
+}
+
+if(glucoseValue!==null&&glucoseUnit==="mgdl"&&glucoseValue<20){
+if(!confirm("Fasting glucose is entered in mg/dL but the value looks like mmol/L. Save anyway?"))return;
+}
+
+if((lipidValues.ldl!==null||lipidValues.hdl!==null||lipidValues.tg!==null)&&lipidUnit===""){
+alert("Select the lipid unit before saving lipid trend values.");
+return;
+}
+
 const point={
 timestamp:new Date().toISOString(),
-fastingGlucose:toMgDl(get("fg"),glucoseUnit,"glucose"),
+fastingGlucose:glucoseValue,
+fastingGlucoseUnit:glucoseUnit,
 hba1c:get("a1c"),
-ldl:toMgDl(get("ldl"),lipidUnit,"lipid"),
-hdl:toMgDl(get("hdl"),lipidUnit,"lipid"),
-triglycerides:toMgDl(get("tg"),lipidUnit,"lipid"),
+ldl:lipidValues.ldl,
+ldlUnit:lipidUnit,
+hdl:lipidValues.hdl,
+hdlUnit:lipidUnit,
+triglycerides:lipidValues.tg,
+triglyceridesUnit:lipidUnit,
 systolicBP:get("sbp"),
 diastolicBP:get("dbp"),
 sodium:get("na"),
@@ -475,33 +517,46 @@ return;
 const previous=trends[trends.length-2];
 const current=trends[trends.length-1];
 
+const currentGlucoseUnit=current.fastingGlucoseUnit||document.getElementById("glucoseUnit").value||"mgdl";
+const currentLipidUnit=current.ldlUnit||document.getElementById("lipidUnit").value||"mgdl";
+
+const glucoseUnitLabel=currentGlucoseUnit==="mmol"?"mmol/L":"mg/dL";
+const lipidUnitLabel=currentLipidUnit==="mmol"?"mmol/L":"mg/dL";
+
 const trackedValues=[
-{key:"fastingGlucose",label:"Fasting glucose",unit:"mg/dL",lowerIsBetter:true},
-{key:"hba1c",label:"HbA1c",unit:"%",lowerIsBetter:true},
-{key:"ldl",label:"LDL-C",unit:"mg/dL",lowerIsBetter:true},
-{key:"hdl",label:"HDL-C",unit:"mg/dL",lowerIsBetter:false},
-{key:"triglycerides",label:"Triglycerides",unit:"mg/dL",lowerIsBetter:true},
-{key:"systolicBP",label:"Systolic BP",unit:"mm Hg",lowerIsBetter:true},
-{key:"diastolicBP",label:"Diastolic BP",unit:"mm Hg",lowerIsBetter:true},
-{key:"sodium",label:"Sodium",unit:"mmol/L",lowerIsBetter:null},
-{key:"potassium",label:"Potassium",unit:"mmol/L",lowerIsBetter:null},
-{key:"creatinine",label:"Creatinine",unit:"mg/dL",lowerIsBetter:true},
-{key:"eGFR",label:"eGFR",unit:"mL/min/1.73 m²",lowerIsBetter:false},
-{key:"urineACR",label:"Urine ACR",unit:"mg/g",lowerIsBetter:true},
-{key:"alt",label:"ALT",unit:"U/L",lowerIsBetter:true},
-{key:"ast",label:"AST",unit:"U/L",lowerIsBetter:true},
-{key:"hemoglobin",label:"Hemoglobin",unit:"g/dL",lowerIsBetter:false},
-{key:"wbc",label:"WBC",unit:"×10³/µL",lowerIsBetter:null},
-{key:"platelets",label:"Platelets",unit:"×10³/µL",lowerIsBetter:null}
+{key:"fastingGlucose",label:"Fasting glucose",unit:glucoseUnitLabel,lowerIsBetter:true,type:"glucose",unitKey:"fastingGlucoseUnit",resolvedUnit:currentGlucoseUnit},
+{key:"hba1c",label:"HbA1c",unit:"%",lowerIsBetter:true,type:null},
+{key:"ldl",label:"LDL-C",unit:lipidUnitLabel,lowerIsBetter:true,type:"lipid",unitKey:"ldlUnit",resolvedUnit:currentLipidUnit},
+{key:"hdl",label:"HDL-C",unit:lipidUnitLabel,lowerIsBetter:false,type:"lipid",unitKey:"hdlUnit",resolvedUnit:currentLipidUnit},
+{key:"triglycerides",label:"Triglycerides",unit:lipidUnitLabel,lowerIsBetter:true,type:"lipid",unitKey:"triglyceridesUnit",resolvedUnit:currentLipidUnit},
+{key:"systolicBP",label:"Systolic BP",unit:"mm Hg",lowerIsBetter:true,type:null},
+{key:"diastolicBP",label:"Diastolic BP",unit:"mm Hg",lowerIsBetter:true,type:null},
+{key:"sodium",label:"Sodium",unit:"mmol/L",lowerIsBetter:null,type:null},
+{key:"potassium",label:"Potassium",unit:"mmol/L",lowerIsBetter:null,type:null},
+{key:"creatinine",label:"Creatinine",unit:"mg/dL",lowerIsBetter:true,type:null},
+{key:"eGFR",label:"eGFR",unit:"mL/min/1.73 m²",lowerIsBetter:false,type:null},
+{key:"urineACR",label:"Urine ACR",unit:"mg/g",lowerIsBetter:true,type:null},
+{key:"alt",label:"ALT",unit:"U/L",lowerIsBetter:true,type:null},
+{key:"ast",label:"AST",unit:"U/L",lowerIsBetter:true,type:null},
+{key:"hemoglobin",label:"Hemoglobin",unit:"g/dL",lowerIsBetter:false,type:null},
+{key:"wbc",label:"WBC",unit:"×10³/µL",lowerIsBetter:null,type:null},
+{key:"platelets",label:"Platelets",unit:"×10³/µL",lowerIsBetter:null,type:null}
 ];
 
 let output="<h3>Trend comparison</h3><ul>";
+let compared=0;
 
 trackedValues.forEach(function(item){
-const previousValue=previous[item.key];
-const currentValue=current[item.key];
+let previousValue=previous[item.key];
+let currentValue=current[item.key];
+
 if(previousValue===null||previousValue===undefined)return;
 if(currentValue===null||currentValue===undefined)return;
+
+if(item.type&&item.unitKey){
+const previousUnit=previous[item.unitKey]||"mgdl";
+previousValue=convertValue(previousValue,previousUnit,item.resolvedUnit,item.type);
+}
 
 const difference=currentValue-previousValue;
 const absoluteDifference=Math.abs(difference);
@@ -513,9 +568,15 @@ if(item.lowerIsBetter===true)interpretation=difference<0?"Improvement":"Worsenin
 else if(item.lowerIsBetter===false)interpretation=difference>0?"Improvement":"Worsening";
 
 output+="<li><strong>"+item.label+":</strong> "+previousValue.toFixed(2)+" → "+currentValue.toFixed(2)+" "+item.unit+" ("+symbol+" "+absoluteDifference.toFixed(2)+", "+interpretation+")</li>";
+compared++;
 });
 
 output+="</ul>";
+
+if(compared===0){
+output="<p>No matching values are available in both saved points for comparison.</p>";
+}
+
 output+="<p class=\"note\">Last saved trend point: "+new Date(current.timestamp).toLocaleString()+"</p>";
 container.innerHTML=output;
 }
@@ -711,7 +772,7 @@ const waist=get("waist");
 
 let output=`<h2>Interpretation</h2>
 <p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 1.9.0<br>
+<strong>Rule version:</strong> 1.9.1<br>
 <strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
 
 let critical=0;
@@ -908,14 +969,8 @@ hasNsaid=true;
 alerts.push("NSAID entered. Assess need, gastrointestinal risk, blood pressure, renal function, and alternatives.");
 }
 
-if(name.includes("sitagliptin")&&eGFR!==null&&eGFR<45){
-alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
-}
-
-if(name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide")){
-alerts.push("Sulfonylurea entered. Assess hypoglycemia risk, renal function, and appropriateness in older adults or reduced eGFR.");
-}
-
+if(name.includes("sitagliptin")&&eGFR!==null&&eGFR<45)alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
+if(name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide"))alerts.push("Sulfonylurea entered. Assess hypoglycemia risk, renal function, and appropriateness in older adults or reduced eGFR.");
 if(name.includes("insulin"))alerts.push("Insulin entered. Review glucose monitoring, hypoglycemia risk, renal function, and dose timing.");
 
 if(name.includes("atorvastatin")||name.includes("rosuvastatin")||name.includes("simvastatin")){
@@ -1035,7 +1090,7 @@ const medicationAlerts=getMedicationAlerts();
 let report="CARDIOMETABOLIC LABCHECK — CLINICAL REVIEW REPORT\n";
 report+="Generated: "+new Date().toLocaleString()+"\n";
 report+="App version: "+APP_VERSION+"\n";
-report+="Rule version: 1.9.0\n";
+report+="Rule version: 1.9.1\n";
 report+="Rules last reviewed: "+RULE_DATE+"\n\n";
 report+="SMART CLINICAL SUMMARY\n"+clinicalSummary+"\n\n";
 report+="CLINICAL PRIORITY\n"+clinicalPriority.priority+"\n"+clinicalPriority.message+"\n\n";
@@ -1060,7 +1115,7 @@ const medicationAlerts=getMedicationAlerts();
 
 let report="<h2>CardioMetabolic LabCheck — Clinical Review Report</h2>";
 report+="<p><strong>Generated:</strong> "+new Date().toLocaleString()+"</p>";
-report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 1.9.0<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
+report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 1.9.1<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
 report+="<h3>Smart clinical summary</h3><p>"+clinicalSummary+"</p>";
 report+="<h3>Clinical priority</h3><p><strong>"+clinicalPriority.priority+"</strong><br>"+clinicalPriority.message+"</p>";
 report+="<h3>Interpretation</h3>"+document.getElementById("output").innerHTML;
@@ -1145,7 +1200,7 @@ rows.push([medication.name,medication.doseValue!==null?medication.doseValue:"",m
 rows.push([]);
 rows.push(["Generated",new Date().toLocaleString()]);
 rows.push(["App version",APP_VERSION]);
-rows.push(["Rule version","1.9.0"]);
+rows.push(["Rule version","1.9.1"]);
 
 const csvContent=rows.map(function(row){
 return row.map(function(cell){
