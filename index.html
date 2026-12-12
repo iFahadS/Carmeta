@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardioMetabolic LabCheck v2.0.1</title>
+<title>CardioMetabolic LabCheck v2.1</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#12263a}
@@ -15,7 +15,8 @@ h2{margin-top:0}
 h3{margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
-input,select{width:100%;padding:10px;border:1px solid #c8d3de;border-radius:8px;font-size:15px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c8d3de;border-radius:8px;font-size:15px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
 input:invalid{border-color:#dc2626;background:#fff5f5}
 button{background:#0b6efd;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;margin:10px 6px 0 0}
 button.secondary{background:#54657a}
@@ -35,7 +36,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <header>
 <h1>CardioMetabolic LabCheck</h1>
 <p>Clinical decision-support prototype</p>
-<div class="version">Version 2.0.1</div>
+<div class="version">Version 2.1.0</div>
 </header>
 
 <main>
@@ -82,14 +83,13 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 <div class="limit" id="tcLimit">mg/dL: 50–1000 · mmol/L: 1.3–26</div>
 </div>
-
 <div><label for="ldl">LDL-C</label><input id="ldl" type="number" step="0.01"><div class="limit" id="ldlLimit">mg/dL: 10–500 · mmol/L: 0.3–13</div></div>
 <div><label for="hdl">HDL-C</label><input id="hdl" type="number" step="0.01"><div class="limit" id="hdlLimit">mg/dL: 5–150 · mmol/L: 0.1–3.9</div></div>
 <div><label for="tg">Triglycerides</label><input id="tg" type="number" step="0.01"><div class="limit" id="tgLimit">mg/dL: 20–5000 · mmol/L: 0.2–56</div></div>
 <div><label for="sbp">Systolic BP (mm Hg)</label><input id="sbp" type="number" min="40" max="300" step="1"><div class="limit">Hard: 40–300</div></div>
 <div><label for="dbp">Diastolic BP (mm Hg)</label><input id="dbp" type="number" min="20" max="200" step="1"><div class="limit">Hard: 20–200</div></div>
 </div>
-<p class="note">The lipid unit applies to total cholesterol, LDL-C, HDL-C, and triglycerides. Triglycerides use a different conversion factor from cholesterol.</p>
+<p class="note">The lipid unit applies to all lipid fields. Triglycerides use a different conversion factor from cholesterol.</p>
 </div>
 
 <div class="card">
@@ -97,7 +97,6 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div class="grid">
 <div><label for="na">Serum sodium (mmol/L)</label><input id="na" type="number" min="100" max="180" step="0.1"><div class="limit">Hard: 100–180</div></div>
 <div><label for="k">Serum potassium (mmol/L)</label><input id="k" type="number" min="1" max="9" step="0.1"><div class="limit">Hard: 1–9</div></div>
-
 <div>
 <label for="cr">Serum creatinine</label>
 <div style="display:flex;gap:8px">
@@ -106,9 +105,7 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 <div class="limit" id="crLimit">mg/dL: 0.1–25 · µmol/L: 9–2210</div>
 </div>
-
 <div><label for="egfr">eGFR (mL/min/1.73 m²)</label><input id="egfr" type="number" min="1" max="200" step="1"><div class="limit">Hard: 1–200</div></div>
-
 <div>
 <label for="acr">Urine ACR</label>
 <div style="display:flex;gap:8px">
@@ -126,7 +123,6 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div><label for="alt">ALT (U/L)</label><input id="alt" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
 <div><label for="ast">AST (U/L)</label><input id="ast" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
 <div><label for="alp">Alkaline phosphatase (U/L)</label><input id="alp" type="number" min="0" max="10000" step="0.1"><div class="limit">Hard: 0–10000</div></div>
-
 <div>
 <label for="bili">Total bilirubin</label>
 <div style="display:flex;gap:8px">
@@ -149,7 +145,6 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 <div class="limit" id="hgbLimit">g/dL: 3–22 · g/L: 30–220</div>
 </div>
-
 <div>
 <label for="wbc">WBC</label>
 <div style="display:flex;gap:8px">
@@ -158,7 +153,6 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 <div class="limit" id="wbcLimit">0.2–100 in both units</div>
 </div>
-
 <div>
 <label for="plt">Platelets</label>
 <div style="display:flex;gap:8px">
@@ -167,6 +161,49 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 </div>
 <div class="limit" id="pltLimit">5–1000 in both units</div>
 </div>
+</div>
+</div>
+
+<div class="card">
+<h2>Medical history</h2>
+<p class="note">Select confirmed diagnoses only. This section supports risk interpretation and medication safety review.</p>
+<div class="grid">
+<div><label for="diabetesType">Diabetes status</label><select id="diabetesType"><option value="none">None</option><option value="prediabetes">Prediabetes</option><option value="type1">Type 1 diabetes</option><option value="type2">Type 2 diabetes</option><option value="gestational">Gestational diabetes</option></select></div>
+<div><label for="hypertension">Hypertension</label><select id="hypertension"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="dyslipidemia">Dyslipidemia</label><select id="dyslipidemia"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="ascvd">Established ASCVD</label><select id="ascvd"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="priorMI">Prior myocardial infarction</label><select id="priorMI"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="priorStroke">Prior stroke or TIA</label><select id="priorStroke"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="pad">Peripheral arterial disease</label><select id="pad"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="heartFailure">Heart failure</label><select id="heartFailure"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="ckd">Chronic kidney disease</label><select id="ckd"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="liverDisease">Liver disease</label><select id="liverDisease"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="thyroidDisease">Thyroid disease</label><select id="thyroidDisease"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="pancreatitis">History of pancreatitis</label><select id="pancreatitis"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="bleedingDisorder">Bleeding disorder</label><select id="bleedingDisorder"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="pregnancy">Pregnancy or breastfeeding</label><select id="pregnancy"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="dialysis">Dialysis</label><select id="dialysis"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="activeBleeding">Active bleeding or high bleeding risk</label><select id="activeBleeding"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Allergies</h2>
+<div class="grid">
+<div><label for="drugAllergies">Drug allergies</label><textarea id="drugAllergies" placeholder="e.g., Penicillin, sulfonamides"></textarea></div>
+<div><label for="foodAllergies">Food allergies</label><textarea id="foodAllergies" placeholder="e.g., Shellfish"></textarea></div>
+<div><label for="contrastAllergy">Contrast media allergy</label><select id="contrastAllergy"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Cardiovascular risk factors</h2>
+<div class="grid">
+<div><label for="smoking">Smoking status</label><select id="smoking"><option value="never">Never</option><option value="former">Former</option><option value="current">Current</option></select></div>
+<div><label for="alcohol">Alcohol use</label><select id="alcohol"><option value="none">None</option><option value="moderate">Moderate</option><option value="heavy">Heavy</option></select></div>
+<div><label for="activity">Physical activity</label><select id="activity"><option value="regular">Regular</option><option value="irregular">Irregular</option><option value="sedentary">Sedentary</option></select></div>
+<div><label for="familyHistory">Premature ASCVD family history</label><select id="familyHistory"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+<div><label for="diet">Diet pattern</label><select id="diet"><option value="healthy">Healthy</option><option value="mixed">Mixed</option><option value="unhealthy">Unhealthy</option></select></div>
 </div>
 </div>
 
@@ -186,19 +223,6 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 <div><label for="fatigue">Fatigue</label><select id="fatigue"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div><label for="nausea">Nausea or vomiting</label><select id="nausea"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div><label for="hypoglycemiaSymptoms">Shaking, sweating, hunger, or hypoglycemia symptoms</label><select id="hypoglycemiaSymptoms"><option value="no">No</option><option value="yes">Yes</option></select></div>
-</div>
-</div>
-
-<div class="card">
-<h2>Clinical context</h2>
-<p class="note">Select only conditions that are confirmed or clinically relevant. This information improves medication-safety review but does not replace clinical assessment.</p>
-<div class="grid">
-<div><label for="ckd">Chronic kidney disease</label><select id="ckd"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
-<div><label for="liverDisease">Liver disease</label><select id="liverDisease"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
-<div><label for="heartFailure">Heart failure</label><select id="heartFailure"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
-<div><label for="pregnancy">Pregnancy or breastfeeding</label><select id="pregnancy"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
-<div><label for="dialysis">Dialysis</label><select id="dialysis"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
-<div><label for="activeBleeding">Active bleeding or high bleeding risk</label><select id="activeBleeding"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
 </div>
 </div>
 
@@ -251,10 +275,10 @@ footer{text-align:center;color:#54657a;font-size:13px;padding-bottom:30px}
 
 </main>
 
-<footer>CardioMetabolic LabCheck v2.0.1 — Rules reviewed: 2026-12-12</footer>
+<footer>CardioMetabolic LabCheck v2.1.0 — Rules reviewed: 2026-12-12</footer>
 
 <script>
-const APP_VERSION="2.0.1";
+const APP_VERSION="2.1.0";
 const RULE_DATE="2026-12-12";
 let medicationCounter=0;
 
@@ -291,13 +315,17 @@ const UNIT_BINDINGS=[
 ];
 
 function get(id){
-const value=document.getElementById(id).value;
-return value===""?null:parseFloat(value);
+const el=document.getElementById(id);
+if(!el)return null;
+return el.value===""?null:parseFloat(el.value);
 }
 
-function unitDefinition(analyte,unitId){
-return ANALYTES[analyte].units[unitId];
+function getText(id){
+const el=document.getElementById(id);
+return el?el.value.trim():"";
 }
+
+function unitDefinition(analyte,unitId){return ANALYTES[analyte].units[unitId];}
 
 function convertValue(value,analyte,fromUnit,toUnit){
 if(value===null||value===undefined)return null;
@@ -310,11 +338,9 @@ function validateUnitValue(analyte,value,unitId,label){
 if(value===null)return null;
 const def=unitDefinition(analyte,unitId);
 if(!def)return label+": select a valid unit.";
-
 if(value<def.min||value>def.max){
 return label+" is outside the hard limit for "+def.label+" ("+def.min+"–"+def.max+"). The entered value was not accepted.";
 }
-
 return null;
 }
 
@@ -328,39 +354,17 @@ if(!input||!unitSelect||!limitLabel)return;
 const def=unitDefinition(binding.analyte,unitSelect.value);
 input.min=def.min;
 input.max=def.max;
-input.setAttribute("aria-describedby",binding.limit);
 
 const allUnits=Object.keys(ANALYTES[binding.analyte].units)
 .filter(u=>u!==unitSelect.value)
-.map(u=>{
-const alt=ANALYTES[binding.analyte].units[u];
-return alt.label+": "+alt.min+"–"+alt.max;
-}).join(" · ");
+.map(u=>ANALYTES[binding.analyte].units[u].label+": "+ANALYTES[binding.analyte].units[u].min+"–"+ANALYTES[binding.analyte].units[u].max)
+.join(" · ");
 
 limitLabel.textContent=def.label+": "+def.min+"–"+def.max+(allUnits?" · "+allUnits:"");
 });
-
-document.getElementById("na").setAttribute("min","100");
-document.getElementById("na").setAttribute("max","180");
-document.getElementById("k").setAttribute("min","1");
-document.getElementById("k").setAttribute("max","9");
-document.getElementById("sbp").setAttribute("min","40");
-document.getElementById("sbp").setAttribute("max","300");
-document.getElementById("dbp").setAttribute("min","20");
-document.getElementById("dbp").setAttribute("max","200");
-document.getElementById("egfr").setAttribute("min","1");
-document.getElementById("egfr").setAttribute("max","200");
-document.getElementById("alt").setAttribute("min","0");
-document.getElementById("alt").setAttribute("max","10000");
-document.getElementById("ast").setAttribute("min","0");
-document.getElementById("ast").setAttribute("max","10000");
-document.getElementById("alp").setAttribute("min","0");
-document.getElementById("alp").setAttribute("max","10000");
 }
 
-function box(text,level){
-return `<div class="result ${level}">${text}</div>`;
-}
+function box(text,level){return `<div class="result ${level}">${text}</div>`;}
 
 function addMedication(){
 medicationCounter++;
@@ -373,12 +377,12 @@ medicationCard.innerHTML=`
 <h3>Medication ${medicationCounter}</h3>
 <div class="grid">
 <div><label for="medName${medicationCounter}">Medication name</label><input id="medName${medicationCounter}" type="text" placeholder="e.g., Metformin"></div>
-<div><label for="medDoseValue${medicationCounter}">Dose value</label><input id="medDoseValue${medicationCounter}" type="number" min="0" step="0.001"><div class="limit">Enter a numeric dose only</div></div>
+<div><label for="medDoseValue${medicationCounter}">Dose value</label><input id="medDoseValue${medicationCounter}" type="number" min="0" step="0.001"></div>
 <div><label for="medDoseUnit${medicationCounter}">Dose unit</label><select id="medDoseUnit${medicationCounter}"><option value="">Select unit</option><option value="mg">mg</option><option value="mcg">mcg</option><option value="g">g</option><option value="iu">IU</option><option value="units">Units</option><option value="ml">mL</option></select></div>
 <div><label for="medFrequency${medicationCounter}">Frequency</label><select id="medFrequency${medicationCounter}"><option value="">Select frequency</option><option value="onceDaily">Once daily</option><option value="twiceDaily">Twice daily</option><option value="threeTimesDaily">Three times daily</option><option value="fourTimesDaily">Four times daily</option><option value="weekly">Weekly</option><option value="asNeeded">As needed</option><option value="unknown">Unknown</option></select></div>
-<div><label for="medIndication${medicationCounter}">Indication</label><input id="medIndication${medicationCounter}" type="text" placeholder="e.g., Type 2 diabetes"></div>
+<div><label for="medIndication${medicationCounter}">Indication</label><input id="medIndication${medicationCounter}" type="text"></div>
 <div><label for="medLastDose${medicationCounter}">Hours since last dose</label><input id="medLastDose${medicationCounter}" type="number" min="0" max="1000" step="0.1"></div>
-<div><label for="medLevel${medicationCounter}">Measured drug level, if available</label><input id="medLevel${medicationCounter}" type="number" step="0.01"></div>
+<div><label for="medLevel${medicationCounter}">Measured drug level</label><input id="medLevel${medicationCounter}" type="number" step="0.01"></div>
 <div><label for="medLevelUnit${medicationCounter}">Level unit</label><select id="medLevelUnit${medicationCounter}"><option value="">Select unit</option><option value="mgL">mg/L</option><option value="mcgmL">mcg/mL</option><option value="ngmL">ng/mL</option></select></div>
 <div><label for="medLevelTime${medicationCounter}">Hours after last dose when level was drawn</label><input id="medLevelTime${medicationCounter}" type="number" min="0" max="1000" step="0.1"></div>
 </div>
@@ -395,9 +399,7 @@ if(card)card.remove();
 
 function getAllMedications(){
 const medications=[];
-const cards=document.querySelectorAll("[id^='medicationCard']");
-
-cards.forEach(function(card){
+document.querySelectorAll("[id^='medicationCard']").forEach(function(card){
 const id=card.id.replace("medicationCard","");
 const name=document.getElementById("medName"+id).value.trim();
 if(name==="")return;
@@ -414,20 +416,13 @@ levelUnit:document.getElementById("medLevelUnit"+id).value,
 levelTime:get("medLevelTime"+id)
 });
 });
-
 return medications;
 }
 
 function validateAllValues(){
 const errors=[];
-
 UNIT_BINDINGS.forEach(function(binding){
-const error=validateUnitValue(
-binding.analyte,
-get(binding.input),
-document.getElementById(binding.unit).value,
-document.querySelector("label[for='"+binding.input+"']").textContent
-);
+const error=validateUnitValue(binding.analyte,get(binding.input),document.getElementById(binding.unit).value,document.querySelector("label[for='"+binding.input+"']").textContent);
 if(error)errors.push(error);
 });
 
@@ -477,266 +472,43 @@ fluconazole:{mg:{min:50,max:800}}
 const medications=getAllMedications();
 
 medications.forEach(function(medication,index){
-const medicationNumber=index+1;
-const medicationName=medication.name.toLowerCase();
+const n=index+1;
+const name=medication.name.toLowerCase();
 
-if(medication.name.length<3)errors.push("Medication "+medicationNumber+": Enter a valid medication name.");
-if(/\d/.test(medication.name))errors.push("Medication "+medicationNumber+": Remove numbers from the medication name.");
+if(medication.name.length<3)errors.push("Medication "+n+": Enter a valid medication name.");
+if(/\d/.test(medication.name))errors.push("Medication "+n+": Remove numbers from the medication name.");
 
 if(medication.doseValue===null&&medication.doseUnit===""){
-errors.push("Medication "+medicationNumber+": Enter the dose value and select the dose unit.");
+errors.push("Medication "+n+": Enter the dose value and select the dose unit.");
 }else if(medication.doseValue===null){
-errors.push("Medication "+medicationNumber+": Enter the dose value.");
+errors.push("Medication "+n+": Enter the dose value.");
 }else if(medication.doseUnit===""){
-errors.push("Medication "+medicationNumber+": Select the dose unit.");
+errors.push("Medication "+n+": Select the dose unit.");
 }
 
-if(medication.doseValue!==null&&medication.doseValue<=0)errors.push("Medication "+medicationNumber+": Dose must be greater than zero.");
+if(medication.doseValue!==null&&medication.doseValue<=0)errors.push("Medication "+n+": Dose must be greater than zero.");
 
 let selectedLimit=null;
 Object.keys(doseLimits).forEach(function(drug){
-if(medicationName.includes(drug))selectedLimit=doseLimits[drug];
+if(name.includes(drug))selectedLimit=doseLimits[drug];
 });
 
 if(medication.doseValue!==null&&medication.doseUnit!==""&&selectedLimit&&selectedLimit[medication.doseUnit]){
 const limit=selectedLimit[medication.doseUnit];
 if(medication.doseValue<limit.min||medication.doseValue>limit.max){
-errors.push("Medication "+medicationNumber+": "+medication.name+" "+medication.doseValue+" "+medication.doseUnit+" is outside the usual adult dose range ("+limit.min+"–"+limit.max+" "+medication.doseUnit+").");
+errors.push("Medication "+n+": "+medication.name+" "+medication.doseValue+" "+medication.doseUnit+" is outside the usual adult dose range ("+limit.min+"–"+limit.max+" "+medication.doseUnit+").");
 }
 }
 
-const requiresRenalReview=medicationName.includes("metformin")||medicationName.includes("sitagliptin")||medicationName.includes("glibenclamide")||medicationName.includes("glipizide")||medicationName.includes("glyburide");
-if(requiresRenalReview&&get("egfr")===null)errors.push("Medication "+medicationNumber+": Enter eGFR to assess renal dosing safety.");
+const needsRenal=name.includes("metformin")||name.includes("sitagliptin")||name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide");
+if(needsRenal&&get("egfr")===null)errors.push("Medication "+n+": Enter eGFR to assess renal dosing safety.");
 
-const requiresTDM=medicationName.includes("vancomycin")||medicationName.includes("digoxin")||medicationName.includes("theophylline")||medicationName.includes("phenytoin")||medicationName.includes("tacrolimus")||medicationName.includes("cyclosporine")||medicationName.includes("linezolid")||medicationName.includes("fluconazole");
-if(requiresTDM&&medication.level!==null&&medication.levelTime===null)errors.push("Medication "+medicationNumber+": Enter the time after the last dose when the drug level was drawn.");
-if(requiresTDM&&medication.level!==null&&medication.levelUnit==="")errors.push("Medication "+medicationNumber+": Select the unit for the measured drug level.");
+const needsTDM=name.includes("vancomycin")||name.includes("digoxin")||name.includes("theophylline")||name.includes("phenytoin")||name.includes("tacrolimus")||name.includes("cyclosporine")||name.includes("linezolid")||name.includes("fluconazole");
+if(needsTDM&&medication.level!==null&&medication.levelTime===null)errors.push("Medication "+n+": Enter the time after the last dose when the drug level was drawn.");
+if(needsTDM&&medication.level!==null&&medication.levelUnit==="")errors.push("Medication "+n+": Select the unit for the measured drug level.");
 });
 
 return errors;
-}
-
-function confirmCriticalValues(){
-const criticalItems=[];
-const fg=convertValue(get("fg"),"glucose",document.getElementById("glucoseUnit").value,"mgdl");
-const a1c=convertValue(get("a1c"),"a1c",document.getElementById("a1cUnit").value,"%");
-const cr=convertValue(get("cr"),"creatinine",document.getElementById("creatinineUnit").value,"mgdl");
-const acr=convertValue(get("acr"),"acr",document.getElementById("acrUnit").value,"mgg");
-const ldl=convertValue(get("ldl"),"ldl",document.getElementById("lipidUnit").value,"mgdl");
-const tg=convertValue(get("tg"),"triglycerides",document.getElementById("lipidUnit").value,"mgdl");
-const hgb=convertValue(get("hgb"),"hemoglobin",document.getElementById("hemoglobinUnit").value,"gdl");
-const wbc=convertValue(get("wbc"),"wbc",document.getElementById("wbcUnit").value,"10_3");
-const plt=convertValue(get("plt"),"platelets",document.getElementById("plateletUnit").value,"10_3");
-
-const k=get("k");
-const na=get("na");
-const sbp=get("sbp");
-const dbp=get("dbp");
-const egfr=get("egfr");
-
-if(fg!==null&&(fg<54||fg>=400))criticalItems.push("Fasting glucose: "+fg.toFixed(1)+" mg/dL equivalent");
-if(a1c!==null&&a1c>=10)criticalItems.push("HbA1c: "+a1c.toFixed(1)+"%");
-if(k!==null&&(k>=6||k<=2.5))criticalItems.push("Serum potassium: "+k+" mmol/L");
-if(na!==null&&(na<=120||na>=160))criticalItems.push("Serum sodium: "+na+" mmol/L");
-if(cr!==null&&cr>=4)criticalItems.push("Serum creatinine: "+cr.toFixed(2)+" mg/dL");
-if(egfr!==null&&egfr<15)criticalItems.push("eGFR: "+egfr+" mL/min/1.73 m²");
-if(acr!==null&&acr>=300)criticalItems.push("Urine ACR: "+acr.toFixed(0)+" mg/g");
-if(ldl!==null&&ldl>=190)criticalItems.push("LDL-C: "+ldl.toFixed(1)+" mg/dL");
-if(tg!==null&&tg>=500)criticalItems.push("Triglycerides: "+tg.toFixed(0)+" mg/dL");
-if((sbp!==null&&sbp>=180)||(dbp!==null&&dbp>=120))criticalItems.push("Blood pressure: "+(sbp||"")+"/"+(dbp||"")+" mm Hg");
-if(hgb!==null&&hgb<7)criticalItems.push("Hemoglobin: "+hgb.toFixed(1)+" g/dL");
-if(wbc!==null&&(wbc<1||wbc>=30))criticalItems.push("WBC: "+wbc+" ×10³/µL");
-if(plt!==null&&plt<20)criticalItems.push("Platelets: "+plt+" ×10³/µL");
-
-if(criticalItems.length===0)return true;
-
-return confirm("The following values are critical or potentially dangerous:\n\n"+criticalItems.join("\n")+"\n\nAre you sure these values are correct?");
-}
-
-function startAnalysis(){
-const errors=validateInputsBeforeAnalysis();
-if(errors.length>0){
-alert("The following values were not accepted:\n\n"+errors.join("\n"));
-return;
-}
-if(!confirmCriticalValues())return;
-analyze();
-}
-
-function getTrendData(){
-const raw=localStorage.getItem("cardiometabolicTrends");
-if(!raw)return [];
-
-let parsed=[];
-try{parsed=JSON.parse(raw);}catch(error){return [];}
-
-const validPoints=parsed.filter(function(point){
-const units=point.units||{};
-const checks=[
-["glucose",point.fastingGlucose,units.glucose||"mgdl"],
-["a1c",point.hba1c,units.a1c||"%"],
-["cholesterol",point.totalCholesterol,units.lipid||"mgdl"],
-["ldl",point.ldl,units.lipid||"mgdl"],
-["hdl",point.hdl,units.lipid||"mgdl"],
-["triglycerides",point.triglycerides,units.lipid||"mgdl"],
-["creatinine",point.creatinine,units.creatinine||"mgdl"],
-["bilirubin",point.bilirubin,units.bilirubin||"mgdl"],
-["hemoglobin",point.hemoglobin,units.hemoglobin||"gdl"],
-["wbc",point.wbc,units.wbc||"10_3"],
-["platelets",point.platelets,units.platelets||"10_3"],
-["acr",point.urineACR,units.acr||"mgg"],
-["waist",point.waist,units.waist||"cm"]
-];
-
-for(let i=0;i<checks.length;i++){
-const analyte=checks[i][0];
-const value=checks[i][1];
-const unitId=checks[i][2];
-if(value===null||value===undefined)continue;
-if(validateUnitValue(analyte,value,unitId,analyte))return false;
-}
-
-return true;
-});
-
-if(validPoints.length!==parsed.length){
-localStorage.setItem("cardiometabolicTrends",JSON.stringify(validPoints));
-}
-
-return validPoints;
-}
-
-function saveTrendPoint(){
-const errors=validateAllValues();
-
-if(errors.length>0){
-alert("Trend point not saved because these values are outside the hard limits:\n\n"+errors.join("\n"));
-return;
-}
-
-const point={
-timestamp:new Date().toISOString(),
-units:{
-glucose:document.getElementById("glucoseUnit").value,
-a1c:document.getElementById("a1cUnit").value,
-lipid:document.getElementById("lipidUnit").value,
-creatinine:document.getElementById("creatinineUnit").value,
-bilirubin:document.getElementById("bilirubinUnit").value,
-hemoglobin:document.getElementById("hemoglobinUnit").value,
-wbc:document.getElementById("wbcUnit").value,
-platelets:document.getElementById("plateletUnit").value,
-acr:document.getElementById("acrUnit").value,
-waist:document.getElementById("waistUnit").value
-},
-fastingGlucose:get("fg"),
-hba1c:get("a1c"),
-totalCholesterol:get("tc"),
-ldl:get("ldl"),
-hdl:get("hdl"),
-triglycerides:get("tg"),
-systolicBP:get("sbp"),
-diastolicBP:get("dbp"),
-sodium:get("na"),
-potassium:get("k"),
-creatinine:get("cr"),
-eGFR:get("egfr"),
-urineACR:get("acr"),
-alt:get("alt"),
-ast:get("ast"),
-bilirubin:get("bili"),
-hemoglobin:get("hgb"),
-wbc:get("wbc"),
-platelets:get("plt"),
-waist:get("waist")
-};
-
-const trends=getTrendData();
-trends.push(point);
-localStorage.setItem("cardiometabolicTrends",JSON.stringify(trends));
-renderTrends();
-alert("Trend point saved in this browser only.");
-}
-
-function clearTrends(){
-localStorage.removeItem("cardiometabolicTrends");
-renderTrends();
-alert("Trend history cleared from this browser.");
-}
-
-function renderTrends(){
-const trends=getTrendData();
-const container=document.getElementById("trendOutput");
-if(!container)return;
-
-if(trends.length<2){
-container.innerHTML="No valid trend comparison available yet. Save at least two valid trend points.";
-return;
-}
-
-const previous=trends[trends.length-2];
-const current=trends[trends.length-1];
-const currentUnits=current.units||{};
-
-const trackedValues=[
-{key:"fastingGlucose",label:"Fasting glucose",analyte:"glucose",unit:currentUnits.glucose||"mgdl",lowerIsBetter:true},
-{key:"hba1c",label:"HbA1c",analyte:"a1c",unit:currentUnits.a1c||"%",lowerIsBetter:true},
-{key:"totalCholesterol",label:"Total cholesterol",analyte:"cholesterol",unit:currentUnits.lipid||"mgdl",lowerIsBetter:true},
-{key:"ldl",label:"LDL-C",analyte:"ldl",unit:currentUnits.lipid||"mgdl",lowerIsBetter:true},
-{key:"hdl",label:"HDL-C",analyte:"hdl",unit:currentUnits.lipid||"mgdl",lowerIsBetter:false},
-{key:"triglycerides",label:"Triglycerides",analyte:"triglycerides",unit:currentUnits.lipid||"mgdl",lowerIsBetter:true},
-{key:"systolicBP",label:"Systolic BP",analyte:null,unit:"mm Hg",lowerIsBetter:true},
-{key:"diastolicBP",label:"Diastolic BP",analyte:null,unit:"mm Hg",lowerIsBetter:true},
-{key:"sodium",label:"Sodium",analyte:null,unit:"mmol/L",lowerIsBetter:null},
-{key:"potassium",label:"Potassium",analyte:null,unit:"mmol/L",lowerIsBetter:null},
-{key:"creatinine",label:"Creatinine",analyte:"creatinine",unit:currentUnits.creatinine||"mgdl",lowerIsBetter:true},
-{key:"eGFR",label:"eGFR",analyte:null,unit:"mL/min/1.73 m²",lowerIsBetter:false},
-{key:"urineACR",label:"Urine ACR",analyte:"acr",unit:currentUnits.acr||"mgg",lowerIsBetter:true},
-{key:"alt",label:"ALT",analyte:null,unit:"U/L",lowerIsBetter:true},
-{key:"ast",label:"AST",analyte:null,unit:"U/L",lowerIsBetter:true},
-{key:"bilirubin",label:"Total bilirubin",analyte:"bilirubin",unit:currentUnits.bilirubin||"mgdl",lowerIsBetter:true},
-{key:"hemoglobin",label:"Hemoglobin",analyte:"hemoglobin",unit:currentUnits.hemoglobin||"gdl",lowerIsBetter:false},
-{key:"wbc",label:"WBC",analyte:"wbc",unit:currentUnits.wbc||"10_3",lowerIsBetter:null},
-{key:"platelets",label:"Platelets",analyte:"platelets",unit:currentUnits.platelets||"10_3",lowerIsBetter:null},
-{key:"waist",label:"Waist circumference",analyte:"waist",unit:currentUnits.waist||"cm",lowerIsBetter:true}
-];
-
-let output="<h3>Trend comparison</h3><ul>";
-let compared=0;
-
-trackedValues.forEach(function(item){
-let previousValue=previous[item.key];
-let currentValue=current[item.key];
-
-if(previousValue===null||previousValue===undefined)return;
-if(currentValue===null||currentValue===undefined)return;
-
-if(item.analyte){
-let unitKey=item.analyte;
-if(["cholesterol","ldl","hdl","triglycerides"].includes(item.analyte))unitKey="lipid";
-const previousUnit=(previous.units&&previous.units[unitKey])||Object.keys(ANALYTES[item.analyte].units)[0];
-previousValue=convertValue(previousValue,item.analyte,previousUnit,item.unit);
-}
-
-const difference=currentValue-previousValue;
-const absoluteDifference=Math.abs(difference);
-const symbol=absoluteDifference>0.001?(difference>0?"↑":"↓"):"→";
-
-let interpretation="Change";
-if(item.lowerIsBetter===true)interpretation=difference<0?"Improvement":"Worsening";
-else if(item.lowerIsBetter===false)interpretation=difference>0?"Improvement":"Worsening";
-
-const unitLabel=item.analyte?ANALYTES[item.analyte].units[item.unit].label:item.unit;
-
-output+="<li><strong>"+item.label+":</strong> "+previousValue.toFixed(2)+" → "+currentValue.toFixed(2)+" "+unitLabel+" ("+symbol+" "+absoluteDifference.toFixed(2)+", "+interpretation+")</li>";
-compared++;
-});
-
-output+="</ul>";
-
-if(compared===0)output="<p>No matching valid values are available in both saved points.</p>";
-
-output+="<p class=\"note\">Last saved trend point: "+new Date(current.timestamp).toLocaleString()+"</p>";
-container.innerHTML=output;
 }
 
 function canonicalValues(){
@@ -765,12 +537,88 @@ waist:convertValue(get("waist"),"waist",document.getElementById("waistUnit").val
 };
 }
 
+function getMedicalHistory(){
+return {
+diabetesType:document.getElementById("diabetesType").value,
+hypertension:document.getElementById("hypertension").value,
+dyslipidemia:document.getElementById("dyslipidemia").value,
+ascvd:document.getElementById("ascvd").value,
+priorMI:document.getElementById("priorMI").value,
+priorStroke:document.getElementById("priorStroke").value,
+pad:document.getElementById("pad").value,
+heartFailure:document.getElementById("heartFailure").value,
+ckd:document.getElementById("ckd").value,
+liverDisease:document.getElementById("liverDisease").value,
+thyroidDisease:document.getElementById("thyroidDisease").value,
+pancreatitis:document.getElementById("pancreatitis").value,
+bleedingDisorder:document.getElementById("bleedingDisorder").value,
+pregnancy:document.getElementById("pregnancy").value,
+dialysis:document.getElementById("dialysis").value,
+activeBleeding:document.getElementById("activeBleeding").value
+};
+}
+
+function getRiskFactors(){
+return {
+smoking:document.getElementById("smoking").value,
+alcohol:document.getElementById("alcohol").value,
+activity:document.getElementById("activity").value,
+familyHistory:document.getElementById("familyHistory").value,
+diet:document.getElementById("diet").value
+};
+}
+
+function medicalHistoryText(){
+const h=getMedicalHistory();
+const items=[];
+
+if(h.diabetesType!=="none"){
+const labels={prediabetes:"prediabetes",type1:"type 1 diabetes",type2:"type 2 diabetes",gestational:"gestational diabetes"};
+items.push(labels[h.diabetesType]);
+}
+if(h.hypertension==="yes")items.push("hypertension");
+if(h.dyslipidemia==="yes")items.push("dyslipidemia");
+if(h.ascvd==="yes")items.push("established ASCVD");
+if(h.priorMI==="yes")items.push("prior myocardial infarction");
+if(h.priorStroke==="yes")items.push("prior stroke or TIA");
+if(h.pad==="yes")items.push("peripheral arterial disease");
+if(h.heartFailure==="yes")items.push("heart failure");
+if(h.ckd==="yes")items.push("chronic kidney disease");
+if(h.liverDisease==="yes")items.push("liver disease");
+if(h.thyroidDisease==="yes")items.push("thyroid disease");
+if(h.pancreatitis==="yes")items.push("history of pancreatitis");
+if(h.bleedingDisorder==="yes")items.push("bleeding disorder");
+if(h.pregnancy==="yes")items.push("pregnancy or breastfeeding");
+if(h.dialysis==="yes")items.push("dialysis");
+if(h.activeBleeding==="yes")items.push("active bleeding or high bleeding risk");
+
+return items;
+}
+
+function riskFactorText(){
+const r=getRiskFactors();
+const items=[];
+if(r.smoking==="current")items.push("current smoking");
+else if(r.smoking==="former")items.push("former smoking");
+if(r.alcohol==="heavy")items.push("heavy alcohol use");
+else if(r.alcohol==="moderate")items.push("moderate alcohol use");
+if(r.activity==="sedentary")items.push("sedentary lifestyle");
+else if(r.activity==="irregular")items.push("irregular physical activity");
+if(r.familyHistory==="yes")items.push("family history of premature ASCVD");
+if(r.diet==="unhealthy")items.push("unhealthy diet pattern");
+return items;
+}
+
 function buildClinicalSummary(criticalCount,clinicalPriority){
 const v=canonicalValues();
 const age=get("age");
 const sex=document.getElementById("sex").value;
 
 let summary=age!==null?"A "+age+"-year-old "+sex+" patient ":"A patient ";
+
+const history=medicalHistoryText();
+if(history.length>0)summary+="with a history of "+history.join(", ")+" ";
+
 let findings=[];
 
 if(v.fg!==null){
@@ -829,6 +677,12 @@ else if(higher>40)findings.push("elevated aminotransferases");
 summary+=findings.length===0?"has no abnormal laboratory pattern identified from the entered parameters.":"has "+findings.join(", ")+".";
 summary+=" Clinical priority is "+clinicalPriority.priority+".";
 
+const riskFactors=riskFactorText();
+if(riskFactors.length>0)summary+=" Cardiovascular risk factors include "+riskFactors.join(", ")+".";
+
+const allergies=getText("drugAllergies");
+if(allergies!=="")summary+=" Reported drug allergies: "+allergies+".";
+
 const medicationAlerts=getMedicationAlerts();
 summary+=medicationAlerts.length>0?" Medication review identified "+medicationAlerts.length+" safety or verification item(s).":" No medication safety items were identified from the entered medications.";
 
@@ -839,7 +693,6 @@ return summary;
 
 function buildFollowUpPlan(v,critical){
 let plan="<h3>Suggested follow-up plan</h3><ul>";
-
 if(critical>0)plan+="<li><strong>Urgent:</strong> Arrange prompt clinical review for critical laboratory values and repeat confirmatory testing as clinically indicated.</li>";
 if(v.fg!==null&&v.fg>=100&&v.fg<126)plan+="<li>Repeat fasting glucose or HbA1c to confirm prediabetes status, and assess lifestyle and cardiovascular risk.</li>";
 if(v.fg!==null&&v.fg>=126)plan+="<li>Confirm diabetes status with repeat testing unless unequivocal hyperglycemia is present; assess complications and treatment needs.</li>";
@@ -877,7 +730,7 @@ const polyuria=document.getElementById("polyuria").value;
 const weightLoss=document.getElementById("weightLoss").value;
 const fatigue=document.getElementById("fatigue").value;
 const nausea=document.getElementById("nausea").value;
-const hypoglycemiaSymptoms=document.getElementById("hypoglycemiaSymptoms").value;
+const hypo=document.getElementById("hypoglycemiaSymptoms").value;
 
 const v=canonicalValues();
 
@@ -889,7 +742,7 @@ if(criticalCount>0||chestPain==="yes"||shortnessBreath==="severe"||dizziness==="
 priority="CRITICAL";
 priorityColor="critical";
 priorityMessage="Urgent clinical assessment is required based on entered symptoms and/or critical laboratory findings.";
-}else if(shortnessBreath==="mild"||palpitations==="yes"||weakness==="yes"||edema==="yes"||nausea==="yes"||hypoglycemiaSymptoms==="yes"||(v.sbp!==null&&v.sbp>=180)||(v.dbp!==null&&v.dbp>=120)||(v.fg!==null&&v.fg>=250)||(v.k!==null&&(v.k>5.5||v.k<3.0))||(v.na!==null&&(v.na<130||v.na>150))){
+}else if(shortnessBreath==="mild"||palpitations==="yes"||weakness==="yes"||edema==="yes"||nausea==="yes"||hypo==="yes"||(v.sbp!==null&&v.sbp>=180)||(v.dbp!==null&&v.dbp>=120)||(v.fg!==null&&v.fg>=250)||(v.k!==null&&(v.k>5.5||v.k<3.0))||(v.na!==null&&(v.na<130||v.na>150))){
 priority="URGENT";
 priorityColor="red";
 priorityMessage="Prompt clinical review is recommended based on entered symptoms and/or abnormal findings.";
@@ -902,180 +755,15 @@ priorityMessage="Symptoms may support further assessment of glycemic status, ren
 return {priority:priority,color:priorityColor,message:priorityMessage};
 }
 
-function analyze(){
-const outputElement=document.getElementById("output");
-if(!outputElement){
-alert("Output section is missing.");
-return;
-}
-
-const sex=document.getElementById("sex").value;
-const v=canonicalValues();
-
-let output=`<h2>Interpretation</h2>
-<p><strong>App version:</strong> ${APP_VERSION}<br>
-<strong>Rule version:</strong> 2.0.1<br>
-<strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
-
-let critical=0;
-let metabolic=0;
-
-if(v.fg!==null){
-if(v.fg<54){critical++;output+=box("CRITICAL: Severe hypoglycemia. Immediate clinical assessment is required.","critical");}
-else if(v.fg<70)output+=box("Fasting glucose is below the usual fasting range. Confirm timing, symptoms, and medications.","amber");
-else if(v.fg<100)output+=box("Fasting glucose is within the usual non-diabetes range.","green");
-else if(v.fg<126){output+=box("Fasting glucose is in the prediabetes range.","amber");metabolic++;}
-else{output+=box("Fasting glucose is in the diabetes range. Confirmatory testing is usually needed.","red");metabolic++;}
-}
-
-if(v.a1c!==null){
-if(v.a1c>=6.5){output+=box("HbA1c is in the diabetes range. Confirmatory testing is usually needed.","red");metabolic++;}
-else if(v.a1c>=5.7){output+=box("HbA1c is in the prediabetes range.","amber");metabolic++;}
-else output+=box("HbA1c is below 5.7%.","green");
-}
-
-if(v.ldl!==null){
-if(v.ldl>=190){critical++;output+=box("CRITICAL: Very high LDL-C. Assess for familial hypercholesterolemia and urgent lipid management.","critical");}
-else if(v.ldl>=100)output+=box("LDL-C is elevated. Interpret according to overall ASCVD risk.","red");
-else output+=box("LDL-C is below 100 mg/dL.","green");
-}
-
-if(v.tg!==null){
-if(v.tg>=500){critical++;output+=box("CRITICAL: Markedly elevated triglycerides. Assess urgently for pancreatitis risk.","critical");}
-else if(v.tg>=150){output+=box("Triglycerides are elevated.","amber");metabolic++;}
-else output+=box("Triglycerides are below 150 mg/dL.","green");
-}
-
-if(v.hdl!==null){
-const target=sex==="male"?40:50;
-if(v.hdl<target){output+=box("HDL-C is low.","amber");metabolic++;}
-else output+=box("HDL-C is at or above the selected sex-specific threshold.","green");
-}
-
-if(v.sbp!==null||v.dbp!==null){
-if(v.sbp>=180||v.dbp>=120){critical++;output+=box("CRITICAL: Severe hypertension range. Urgent clinical assessment may be needed.","critical");}
-else if(v.sbp>=130||v.dbp>=80){output+=box("Blood pressure is elevated. Confirm with repeated measurements.","red");metabolic++;}
-else output+=box("Entered blood pressure is below 130/80 mm Hg.","green");
-}
-
-if(v.na!==null){
-if(v.na<=120||v.na>=160){critical++;output+=box("CRITICAL: Serum sodium is severely abnormal. Urgent clinical assessment is required.","critical");}
-else if(v.na<135)output+=box("Hyponatremia. Assess volume status, medications, renal function, and clinical symptoms.","red");
-else if(v.na>145)output+=box("Hypernatremia. Assess fluid status, intake, losses, and underlying causes.","red");
-else output+=box("Serum sodium is within the usual reference range.","green");
-}
-
-if(v.k!==null){
-if(v.k>=6||v.k<=2.5){critical++;output+=box("CRITICAL: Serum potassium is outside the safe range. Urgent clinical assessment and ECG evaluation may be required.","critical");}
-else if(v.k>5)output+=box("Hyperkalemia. Review renal function, medications, acid-base status, and repeat testing.","red");
-else if(v.k<3.5)output+=box("Hypokalemia. Assess cause, symptoms, ECG findings, and magnesium status when appropriate.","red");
-else output+=box("Serum potassium is within the usual reference range.","green");
-}
-
-if(v.cr!==null){
-if(v.cr>=4){critical++;output+=box("CRITICAL: Markedly elevated creatinine. Urgent renal assessment may be needed.","critical");}
-else if(v.cr>=1.3)output+=box("Elevated creatinine. Interpret with eGFR, trend, hydration status, and medications.","red");
-}
-
-if(v.egfr!==null){
-if(v.egfr<15){critical++;output+=box("CRITICAL: Severe reduction in eGFR. Urgent nephrology/clinical assessment may be needed.","critical");}
-else if(v.egfr<60)output+=box("Reduced eGFR. Confirm persistence for at least 3 months before diagnosing CKD.","red");
-else output+=box("eGFR is 60 mL/min/1.73 m² or higher.","green");
-}
-
-if(v.acr!==null){
-if(v.acr>=300){critical++;output+=box("CRITICAL: Severe albuminuria. Urgent renal assessment and repeat testing may be needed.","critical");}
-else if(v.acr>=30)output+=box("Albuminuria detected. Repeat urine ACR to confirm before diagnosing CKD.","red");
-else output+=box("Urine ACR is below 30 mg/g.","green");
-}
-
-if(v.alt!==null||v.ast!==null){
-const higher=Math.max(v.alt===null?0:v.alt,v.ast===null?0:v.ast);
-if(higher>=1000){critical++;output+=box("CRITICAL: Markedly elevated aminotransferases. Urgent hepatic assessment may be needed.","critical");}
-else if(higher>40)output+=box("Elevated ALT and/or AST. Assess pattern, alcohol use, medications, viral hepatitis risk, and repeat testing.","red");
-else output+=box("ALT and AST are within the entered reference threshold.","green");
-}
-
-if(v.alp!==null&&v.alp>130)output+=box("Elevated alkaline phosphatase. Interpret with GGT, bilirubin, bone status, and clinical context.","amber");
-if(v.bili!==null&&v.bili>1.2)output+=box("Elevated total bilirubin. Assess direct versus indirect fraction, hemolysis, and liver function.","amber");
-
-if(v.hgb!==null){
-const target=sex==="male"?13:12;
-if(v.hgb<7){critical++;output+=box("CRITICAL: Severe anemia. Urgent clinical assessment may be needed.","critical");}
-else if(v.hgb<target)output+=box("Anemia based on entered sex-specific threshold. Assess MCV, iron studies, renal function, and bleeding risk.","red");
-else output+=box("Hemoglobin is at or above the selected sex-specific threshold.","green");
-}
-
-if(v.wbc!==null){
-if(v.wbc<1||v.wbc>=30){critical++;output+=box("CRITICAL: Markedly abnormal WBC. Urgent clinical assessment may be needed.","critical");}
-else if(v.wbc<4||v.wbc>11)output+=box("Abnormal WBC. Interpret with differential count, infection/inflammation, medications, and clinical context.","amber");
-else output+=box("WBC is within the usual reference range.","green");
-}
-
-if(v.plt!==null){
-if(v.plt<20){critical++;output+=box("CRITICAL: Severe thrombocytopenia. Urgent clinical assessment may be needed.","critical");}
-else if(v.plt<150||v.plt>450)output+=box("Abnormal platelet count. Confirm on peripheral smear and assess bleeding/thrombosis risk.","amber");
-else output+=box("Platelet count is within the usual reference range.","green");
-}
-
-if(v.waist!==null){
-const target=sex==="male"?102:88;
-if(v.waist>=target)metabolic++;
-}
-
-if(metabolic>=3)output+=box("Metabolic syndrome criteria are likely met based on entered parameters.","red");
-
-output+="<h3>Physician review points</h3><ul>";
-if(critical>0)output+=`<li><strong>${critical} critical value(s) detected. Prioritize urgent clinical review.</strong></li>`;
-if(v.fg!==null||v.a1c!==null)output+="<li>Confirm dysglycemia when clinically appropriate.</li>";
-if(v.ldl!==null||v.tg!==null||v.hdl!==null)output+="<li>Assess ASCVD risk and secondary causes of dyslipidemia.</li>";
-if(v.na!==null||v.k!==null)output+="<li>Interpret electrolytes with renal function, medications, volume status, and ECG when indicated.</li>";
-if(v.cr!==null||v.egfr!==null||v.acr!==null)output+="<li>Confirm persistent renal abnormalities before diagnosing CKD.</li>";
-if(v.alt!==null||v.ast!==null||v.alp!==null||v.bili!==null)output+="<li>Assess liver enzyme pattern, medications, alcohol use, and viral hepatitis risk factors.</li>";
-if(v.hgb!==null||v.wbc!==null||v.plt!==null)output+="<li>Interpret CBC with differential, smear review, and clinical context.</li>";
-output+="<li>Use the complete clinical picture, medications, and prior laboratory trends.</li>";
-output+="</ul>";
-
-if(critical>0)output+=`<div class="result critical">⚠️ ${critical} critical value(s) detected. This output requires urgent professional review.</div>`;
-
-const clinicalPriority=getClinicalPriority(critical);
-const clinicalSummary=buildClinicalSummary(critical,clinicalPriority);
-
-output+=`<h3>Smart clinical summary</h3>
-<div class="result amber">${clinicalSummary}</div>`;
-
-output+=`<h3>Clinical priority</h3>
-<div class="result ${clinicalPriority.color}"><strong>${clinicalPriority.priority}</strong><br>${clinicalPriority.message}</div>`;
-
-output+=buildFollowUpPlan(v,critical);
-
-const medicationAlerts=getMedicationAlerts();
-
-if(medicationAlerts.length>0){
-output+="<h3>Medication safety review</h3><ul>";
-medicationAlerts.forEach(function(alert){output+="<li>"+alert+"</li>";});
-output+="</ul>";
-}else{
-output+="<h3>Medication safety review</h3><p>No medications entered.</p>";
-}
-
-outputElement.innerHTML=output;
-}
-
 function getMedicationAlerts(){
 const v=canonicalValues();
-const ckd=document.getElementById("ckd").value;
-const liverDisease=document.getElementById("liverDisease").value;
-const heartFailure=document.getElementById("heartFailure").value;
-const pregnancy=document.getElementById("pregnancy").value;
-const dialysis=document.getElementById("dialysis").value;
-const activeBleeding=document.getElementById("activeBleeding").value;
-
+const h=getMedicalHistory();
 const alerts=[];
 const medications=getAllMedications();
+const allergyText=getText("drugAllergies").toLowerCase();
 
 let hasAceOrArb=false;
-let hasPotassiumSparingDiuretic=false;
+let hasPotassiumSparing=false;
 let hasNsaid=false;
 let hasStatin=false;
 
@@ -1083,9 +771,18 @@ medications.forEach(function(medication){
 const name=medication.name.toLowerCase();
 const dose=medication.doseValue!==null&&medication.doseUnit!==""?medication.doseValue+" "+medication.doseUnit:"";
 
+if(allergyText!==""){
+const fragments=allergyText.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+fragments.forEach(function(fragment){
+if(fragment.length>2&&name.includes(fragment)){
+alerts.push("ALLERGY ALERT: "+medication.name+" may match a reported drug allergy ("+fragment+"). Verify before administration.");
+}
+});
+}
+
 if(name.includes("metformin")){
-if(dialysis==="yes")alerts.push("Metformin with dialysis requires specialist pharmacist/physician review.");
-else if(v.egfr!==null&&v.egfr<30)alerts.push("Metformin is generally contraindicated when eGFR is below 30 mL/min/1.73 m². Pharmacist/physician review is required.");
+if(h.dialysis==="yes")alerts.push("Metformin with dialysis requires specialist pharmacist/physician review.");
+else if(v.egfr!==null&&v.egfr<30)alerts.push("Metformin is generally contraindicated when eGFR is below 30 mL/min/1.73 m².");
 else if(v.egfr!==null&&v.egfr<45)alerts.push("Metformin requires careful review and possible dose limitation when eGFR is 30–44 mL/min/1.73 m².");
 else alerts.push("Metformin entered. Review renal function, gastrointestinal tolerance, and glucose-lowering goals.");
 }
@@ -1101,7 +798,7 @@ alerts.push("ARB entered. Monitor blood pressure, renal function, and potassium.
 }
 
 if(name.includes("spironolactone")||name.includes("eplerenone")){
-hasPotassiumSparingDiuretic=true;
+hasPotassiumSparing=true;
 alerts.push("Potassium-sparing diuretic entered. Monitor serum potassium and renal function.");
 }
 
@@ -1110,8 +807,8 @@ hasNsaid=true;
 alerts.push("NSAID entered. Assess need, gastrointestinal risk, blood pressure, renal function, and alternatives.");
 }
 
-if(name.includes("sitagliptin")&&v.egfr!==null&&v.egfr<45)alerts.push("Sitagliptin may require dose adjustment according to renal function. Pharmacist/physician review is required.");
-if(name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide"))alerts.push("Sulfonylurea entered. Assess hypoglycemia risk, renal function, and appropriateness in older adults or reduced eGFR.");
+if(name.includes("sitagliptin")&&v.egfr!==null&&v.egfr<45)alerts.push("Sitagliptin may require dose adjustment according to renal function.");
+if(name.includes("glibenclamide")||name.includes("glipizide")||name.includes("glyburide"))alerts.push("Sulfonylurea entered. Assess hypoglycemia risk and renal function.");
 if(name.includes("insulin"))alerts.push("Insulin entered. Review glucose monitoring, hypoglycemia risk, renal function, and dose timing.");
 
 if(name.includes("atorvastatin")||name.includes("rosuvastatin")||name.includes("simvastatin")){
@@ -1120,51 +817,402 @@ alerts.push("Statin entered. Review LDL-C goal, ASCVD risk, muscle symptoms, and
 }
 
 if(name.includes("vancomycin")||name.includes("digoxin")||name.includes("theophylline")||name.includes("phenytoin")||name.includes("tacrolimus")||name.includes("cyclosporine")||name.includes("linezolid")||name.includes("fluconazole")){
-if(medication.level===null)alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" may require therapeutic drug monitoring. Enter the measured level and sample timing only if clinically appropriate.");
-else if(medication.levelTime===null)alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" level entered without sample timing. Level interpretation requires the time after the last dose.");
-else alerts.push(name.charAt(0).toUpperCase()+name.slice(1)+" level entered. Interpret only with confirmed steady state, correct sample timing, renal/hepatic function, and local protocol.");
+if(medication.level===null)alerts.push(medication.name+" may require therapeutic drug monitoring.");
+else if(medication.levelTime===null)alerts.push(medication.name+" level entered without sample timing.");
+else alerts.push(medication.name+" level entered. Interpret with confirmed steady state, sample timing, and local protocol.");
 }
 
 if(medication.lastDose!==null&&medication.level!==null&&medication.levelTime!==null){
-if(medication.levelTime>medication.lastDose)alerts.push("CAUTION: The entered time after last dose is longer than the entered hours since last dose. Verify sampling time and dosing history.");
+if(medication.levelTime>medication.lastDose)alerts.push("CAUTION: Sampling time exceeds hours since last dose for "+medication.name+". Verify the dosing history.");
 }
 
 alerts.push(medication.name+(dose!==""?" "+dose:"")+" entered. Verify indication, dose, frequency, renal/hepatic adjustment, and interactions.");
 });
 
-if(hasAceOrArb&&hasPotassiumSparingDiuretic){
-if(v.k!==null&&v.k>=5.0)alerts.push("IMPORTANT: ACE inhibitor/ARB with potassium-sparing diuretic and elevated potassium. Review potassium-raising factors, renal function, and need for urgent clinical assessment.");
+if(hasAceOrArb&&hasPotassiumSparing){
+if(v.k!==null&&v.k>=5.0)alerts.push("IMPORTANT: ACE inhibitor/ARB with potassium-sparing diuretic and elevated potassium.");
 else alerts.push("ACE inhibitor/ARB with potassium-sparing diuretic. Monitor potassium and renal function.");
 }
 
-if(hasAceOrArb&&hasNsaid)alerts.push("CAUTION: ACE inhibitor/ARB with NSAID. This combination may increase risk of renal impairment, especially with dehydration, heart failure, or reduced eGFR.");
-if(hasNsaid&&((v.egfr!==null&&v.egfr<60)||ckd==="yes"||dialysis==="yes"))alerts.push("CAUTION: NSAID with reduced renal function or CKD. Avoid unless clinically justified and reviewed by a clinician.");
-if(hasAceOrArb&&pregnancy==="yes")alerts.push("IMPORTANT: ACE inhibitor or ARB during pregnancy requires urgent specialist review because these medicines may be harmful in pregnancy.");
-if(hasStatin&&pregnancy==="yes")alerts.push("Statin entered during pregnancy or breastfeeding. Pharmacist/physician review is required before continuing therapy.");
-if(hasAceOrArb&&dialysis==="yes")alerts.push("ACE inhibitor/ARB with dialysis requires individualized blood pressure, potassium, and dry-weight assessment.");
-if(v.egfr!==null&&v.egfr<30)alerts.push("eGFR is below 30 mL/min/1.73 m². Review all renally cleared medications and assess need for dose adjustment or avoidance.");
-if(v.k!==null&&v.k>=5.5)alerts.push("Potassium is elevated. Review potassium-raising medications, renal function, and dietary/supplement sources.");
-if(heartFailure==="yes"&&hasNsaid)alerts.push("CAUTION: NSAID with heart failure may worsen fluid retention and renal function. Review necessity and alternatives.");
-if(activeBleeding==="yes")alerts.push("Active bleeding or high bleeding risk selected. Review anticoagulants, antiplatelets, NSAIDs, and need for urgent clinical assessment.");
-if(liverDisease==="yes")alerts.push("Liver disease selected. Review hepatotoxic medicines, alcohol exposure, and need for liver-function monitoring.");
+if(hasAceOrArb&&hasNsaid)alerts.push("CAUTION: ACE inhibitor/ARB with NSAID may increase renal impairment risk.");
+if(hasNsaid&&((v.egfr!==null&&v.egfr<60)||h.ckd==="yes"||h.dialysis==="yes"))alerts.push("CAUTION: NSAID with reduced renal function or CKD.");
+if(hasAceOrArb&&h.pregnancy==="yes")alerts.push("IMPORTANT: ACE inhibitor or ARB during pregnancy requires urgent specialist review.");
+if(hasStatin&&h.pregnancy==="yes")alerts.push("Statin entered during pregnancy or breastfeeding. Specialist review is required.");
+if(hasAceOrArb&&h.dialysis==="yes")alerts.push("ACE inhibitor/ARB with dialysis requires individualized assessment.");
+if(v.egfr!==null&&v.egfr<30)alerts.push("eGFR is below 30 mL/min/1.73 m². Review all renally cleared medications.");
+if(v.k!==null&&v.k>=5.5)alerts.push("Potassium is elevated. Review potassium-raising medications and renal function.");
+if(h.heartFailure==="yes"&&hasNsaid)alerts.push("CAUTION: NSAID with heart failure may worsen fluid retention.");
+if(h.activeBleeding==="yes")alerts.push("Active bleeding or high bleeding risk selected. Review anticoagulants and antiplatelets.");
+if(h.liverDisease==="yes")alerts.push("Liver disease selected. Review hepatotoxic medicines and monitoring needs.");
+
+if(getText("foodAllergies")!=="")alerts.push("Food allergy documented: "+getText("foodAllergies")+". Verify medication excipients when relevant.");
+if(document.getElementById("contrastAllergy").value==="yes")alerts.push("Contrast media allergy documented. Premedication and alternative imaging may need review.");
 
 return alerts;
 }
 
+function saveTrendPoint(){
+const errors=validateAllValues();
+if(errors.length>0){
+alert("Trend point not saved because these values are outside the hard limits:\n\n"+errors.join("\n"));
+return;
+}
+
+const point={
+timestamp:new Date().toISOString(),
+units:{
+glucose:document.getElementById("glucoseUnit").value,
+a1c:document.getElementById("a1cUnit").value,
+lipid:document.getElementById("lipidUnit").value,
+creatinine:document.getElementById("creatinineUnit").value,
+bilirubin:document.getElementById("bilirubinUnit").value,
+hemoglobin:document.getElementById("hemoglobinUnit").value,
+wbc:document.getElementById("wbcUnit").value,
+platelets:document.getElementById("plateletUnit").value,
+acr:document.getElementById("acrUnit").value,
+waist:document.getElementById("waistUnit").value
+},
+fastingGlucose:get("fg"),
+hba1c:get("a1c"),
+totalCholesterol:get("tc"),
+ldl:get("ldl"),
+hdl:get("hdl"),
+triglycerides:get("tg"),
+systolicBP:get("sbp"),
+diastolicBP:get("dbp"),
+sodium:get("na"),
+potassium:get("k"),
+creatinine:get("cr"),
+eGFR:get("egfr"),
+urineACR:get("acr"),
+alt:get("alt"),
+ast:get("ast"),
+bilirubin:get("bili"),
+hemoglobin:get("hgb"),
+wbc:get("wbc"),
+platelets:get("plt"),
+waist:get("waist")
+};
+
+const trends=getTrendData();
+trends.push(point);
+localStorage.setItem("cardiometabolicTrends",JSON.stringify(trends));
+renderTrends();
+alert("Trend point saved in this browser only.");
+}
+
+function clearTrends(){
+localStorage.removeItem("cardiometabolicTrends");
+renderTrends();
+alert("Trend history cleared from this browser.");
+}
+
+function getTrendData(){
+const raw=localStorage.getItem("cardiometabolicTrends");
+if(!raw)return [];
+let parsed=[];
+try{parsed=JSON.parse(raw);}catch(e){return [];}
+
+const valid=parsed.filter(function(point){
+const units=point.units||{};
+const checks=[
+["glucose",point.fastingGlucose,units.glucose||"mgdl"],
+["a1c",point.hba1c,units.a1c||"%"],
+["cholesterol",point.totalCholesterol,units.lipid||"mgdl"],
+["ldl",point.ldl,units.lipid||"mgdl"],
+["hdl",point.hdl,units.lipid||"mgdl"],
+["triglycerides",point.triglycerides,units.lipid||"mgdl"],
+["creatinine",point.creatinine,units.creatinine||"mgdl"],
+["bilirubin",point.bilirubin,units.bilirubin||"mgdl"],
+["hemoglobin",point.hemoglobin,units.hemoglobin||"gdl"],
+["wbc",point.wbc,units.wbc||"10_3"],
+["platelets",point.platelets,units.platelets||"10_3"],
+["acr",point.urineACR,units.acr||"mgg"],
+["waist",point.waist,units.waist||"cm"]
+];
+
+for(let i=0;i<checks.length;i++){
+const [analyte,value,unitId]=checks[i];
+if(value===null||value===undefined)continue;
+if(validateUnitValue(analyte,value,unitId,analyte))return false;
+}
+return true;
+});
+
+if(valid.length!==parsed.length)localStorage.setItem("cardiometabolicTrends",JSON.stringify(valid));
+return valid;
+}
+
+function renderTrends(){
+const trends=getTrendData();
+const container=document.getElementById("trendOutput");
+if(!container)return;
+
+if(trends.length<2){
+container.innerHTML="No valid trend comparison available yet. Save at least two valid trend points.";
+return;
+}
+
+const previous=trends[trends.length-2];
+const current=trends[trends.length-1];
+const units=current.units||{};
+
+const tracked=[
+{key:"fastingGlucose",label:"Fasting glucose",analyte:"glucose",unit:units.glucose||"mgdl",lowerIsBetter:true},
+{key:"hba1c",label:"HbA1c",analyte:"a1c",unit:units.a1c||"%",lowerIsBetter:true},
+{key:"totalCholesterol",label:"Total cholesterol",analyte:"cholesterol",unit:units.lipid||"mgdl",lowerIsBetter:true},
+{key:"ldl",label:"LDL-C",analyte:"ldl",unit:units.lipid||"mgdl",lowerIsBetter:true},
+{key:"hdl",label:"HDL-C",analyte:"hdl",unit:units.lipid||"mgdl",lowerIsBetter:false},
+{key:"triglycerides",label:"Triglycerides",analyte:"triglycerides",unit:units.lipid||"mgdl",lowerIsBetter:true},
+{key:"systolicBP",label:"Systolic BP",analyte:null,unit:"mm Hg",lowerIsBetter:true},
+{key:"diastolicBP",label:"Diastolic BP",analyte:null,unit:"mm Hg",lowerIsBetter:true},
+{key:"sodium",label:"Sodium",analyte:null,unit:"mmol/L",lowerIsBetter:null},
+{key:"potassium",label:"Potassium",analyte:null,unit:"mmol/L",lowerIsBetter:null},
+{key:"creatinine",label:"Creatinine",analyte:"creatinine",unit:units.creatinine||"mgdl",lowerIsBetter:true},
+{key:"eGFR",label:"eGFR",analyte:null,unit:"mL/min/1.73 m²",lowerIsBetter:false},
+{key:"urineACR",label:"Urine ACR",analyte:"acr",unit:units.acr||"mgg",lowerIsBetter:true},
+{key:"alt",label:"ALT",analyte:null,unit:"U/L",lowerIsBetter:true},
+{key:"ast",label:"AST",analyte:null,unit:"U/L",lowerIsBetter:true},
+{key:"bilirubin",label:"Total bilirubin",analyte:"bilirubin",unit:units.bilirubin||"mgdl",lowerIsBetter:true},
+{key:"hemoglobin",label:"Hemoglobin",analyte:"hemoglobin",unit:units.hemoglobin||"gdl",lowerIsBetter:false},
+{key:"wbc",label:"WBC",analyte:"wbc",unit:units.wbc||"10_3",lowerIsBetter:null},
+{key:"platelets",label:"Platelets",analyte:"platelets",unit:units.platelets||"10_3",lowerIsBetter:null},
+{key:"waist",label:"Waist circumference",analyte:"waist",unit:units.waist||"cm",lowerIsBetter:true}
+];
+
+let output="<h3>Trend comparison</h3><ul>";
+let compared=0;
+
+tracked.forEach(function(item){
+let prev=previous[item.key];
+let curr=current[item.key];
+if(prev===null||prev===undefined)return;
+if(curr===null||curr===undefined)return;
+
+if(item.analyte){
+let unitKey=item.analyte;
+if(["cholesterol","ldl","hdl","triglycerides"].includes(item.analyte))unitKey="lipid";
+const prevUnit=(previous.units&&previous.units[unitKey])||Object.keys(ANALYTES[item.analyte].units)[0];
+prev=convertValue(prev,item.analyte,prevUnit,item.unit);
+}
+
+const diff=curr-prev;
+const absDiff=Math.abs(diff);
+const symbol=absDiff>0.001?(diff>0?"↑":"↓"):"→";
+
+let interpretation="Change";
+if(item.lowerIsBetter===true)interpretation=diff<0?"Improvement":"Worsening";
+else if(item.lowerIsBetter===false)interpretation=diff>0?"Improvement":"Worsening";
+
+const unitLabel=item.analyte?ANALYTES[item.analyte].units[item.unit].label:item.unit;
+
+output+="<li><strong>"+item.label+":</strong> "+prev.toFixed(2)+" → "+curr.toFixed(2)+" "+unitLabel+" ("+symbol+" "+absDiff.toFixed(2)+", "+interpretation+")</li>";
+compared++;
+});
+
+output+="</ul>";
+if(compared===0)output="<p>No matching valid values are available in both saved points.</p>";
+output+="<p class=\"note\">Last saved trend point: "+new Date(current.timestamp).toLocaleString()+"</p>";
+container.innerHTML=output;
+}
+
+function analyze(){
+const outputElement=document.getElementById("output");
+const sex=document.getElementById("sex").value;
+const v=canonicalValues();
+
+let output=`<h2>Interpretation</h2>
+<p><strong>App version:</strong> ${APP_VERSION}<br>
+<strong>Rule version:</strong> 2.1.0<br>
+<strong>Rules last reviewed:</strong> ${RULE_DATE}</p>`;
+
+let critical=0;
+let metabolic=0;
+
+if(v.fg!==null){
+if(v.fg<54){critical++;output+=box("CRITICAL: Severe hypoglycemia. Immediate clinical assessment is required.","critical");}
+else if(v.fg<70)output+=box("Fasting glucose is below the usual fasting range.","amber");
+else if(v.fg<100)output+=box("Fasting glucose is within the usual non-diabetes range.","green");
+else if(v.fg<126){output+=box("Fasting glucose is in the prediabetes range.","amber");metabolic++;}
+else{output+=box("Fasting glucose is in the diabetes range. Confirmatory testing is usually needed.","red");metabolic++;}
+}
+
+if(v.a1c!==null){
+if(v.a1c>=6.5){output+=box("HbA1c is in the diabetes range.","red");metabolic++;}
+else if(v.a1c>=5.7){output+=box("HbA1c is in the prediabetes range.","amber");metabolic++;}
+else output+=box("HbA1c is below 5.7%.","green");
+}
+
+if(v.ldl!==null){
+if(v.ldl>=190){critical++;output+=box("CRITICAL: Very high LDL-C. Assess for familial hypercholesterolemia.","critical");}
+else if(v.ldl>=100)output+=box("LDL-C is elevated. Interpret according to overall ASCVD risk.","red");
+else output+=box("LDL-C is below 100 mg/dL.","green");
+}
+
+if(v.tg!==null){
+if(v.tg>=500){critical++;output+=box("CRITICAL: Markedly elevated triglycerides. Assess for pancreatitis risk.","critical");}
+else if(v.tg>=150){output+=box("Triglycerides are elevated.","amber");metabolic++;}
+else output+=box("Triglycerides are below 150 mg/dL.","green");
+}
+
+if(v.hdl!==null){
+const target=sex==="male"?40:50;
+if(v.hdl<target){output+=box("HDL-C is low.","amber");metabolic++;}
+else output+=box("HDL-C is at or above the sex-specific threshold.","green");
+}
+
+if(v.sbp!==null||v.dbp!==null){
+if(v.sbp>=180||v.dbp>=120){critical++;output+=box("CRITICAL: Severe hypertension range.","critical");}
+else if(v.sbp>=130||v.dbp>=80){output+=box("Blood pressure is elevated. Confirm with repeated measurements.","red");metabolic++;}
+else output+=box("Entered blood pressure is below 130/80 mm Hg.","green");
+}
+
+if(v.na!==null){
+if(v.na<=120||v.na>=160){critical++;output+=box("CRITICAL: Severe sodium abnormality.","critical");}
+else if(v.na<135)output+=box("Hyponatremia. Assess volume status and medications.","red");
+else if(v.na>145)output+=box("Hypernatremia. Assess fluid status and losses.","red");
+else output+=box("Serum sodium is within the usual reference range.","green");
+}
+
+if(v.k!==null){
+if(v.k>=6||v.k<=2.5){critical++;output+=box("CRITICAL: Potassium outside the safe range. ECG evaluation may be required.","critical");}
+else if(v.k>5)output+=box("Hyperkalemia. Review renal function and medications.","red");
+else if(v.k<3.5)output+=box("Hypokalemia. Assess cause and ECG findings.","red");
+else output+=box("Serum potassium is within the usual reference range.","green");
+}
+
+if(v.cr!==null){
+if(v.cr>=4){critical++;output+=box("CRITICAL: Markedly elevated creatinine.","critical");}
+else if(v.cr>=1.3)output+=box("Elevated creatinine. Interpret with eGFR and trend.","red");
+}
+
+if(v.egfr!==null){
+if(v.egfr<15){critical++;output+=box("CRITICAL: Severe reduction in eGFR.","critical");}
+else if(v.egfr<60)output+=box("Reduced eGFR. Confirm persistence for at least 3 months.","red");
+else output+=box("eGFR is 60 mL/min/1.73 m² or higher.","green");
+}
+
+if(v.acr!==null){
+if(v.acr>=300){critical++;output+=box("CRITICAL: Severe albuminuria.","critical");}
+else if(v.acr>=30)output+=box("Albuminuria detected. Repeat to confirm.","red");
+else output+=box("Urine ACR is below 30 mg/g.","green");
+}
+
+if(v.alt!==null||v.ast!==null){
+const higher=Math.max(v.alt===null?0:v.alt,v.ast===null?0:v.ast);
+if(higher>=1000){critical++;output+=box("CRITICAL: Markedly elevated aminotransferases.","critical");}
+else if(higher>40)output+=box("Elevated ALT and/or AST. Assess pattern and causes.","red");
+else output+=box("ALT and AST are within the entered threshold.","green");
+}
+
+if(v.alp!==null&&v.alp>130)output+=box("Elevated alkaline phosphatase.","amber");
+if(v.bili!==null&&v.bili>1.2)output+=box("Elevated total bilirubin.","amber");
+
+if(v.hgb!==null){
+const target=sex==="male"?13:12;
+if(v.hgb<7){critical++;output+=box("CRITICAL: Severe anemia.","critical");}
+else if(v.hgb<target)output+=box("Anemia based on the sex-specific threshold.","red");
+else output+=box("Hemoglobin is at or above the sex-specific threshold.","green");
+}
+
+if(v.wbc!==null){
+if(v.wbc<1||v.wbc>=30){critical++;output+=box("CRITICAL: Markedly abnormal WBC.","critical");}
+else if(v.wbc<4||v.wbc>11)output+=box("Abnormal WBC. Interpret with differential.","amber");
+else output+=box("WBC is within the usual reference range.","green");
+}
+
+if(v.plt!==null){
+if(v.plt<20){critical++;output+=box("CRITICAL: Severe thrombocytopenia.","critical");}
+else if(v.plt<150||v.plt>450)output+=box("Abnormal platelet count.","amber");
+else output+=box("Platelet count is within the usual reference range.","green");
+}
+
+if(v.waist!==null){
+const target=sex==="male"?102:88;
+if(v.waist>=target)metabolic++;
+}
+
+if(metabolic>=3)output+=box("Metabolic syndrome criteria are likely met.","red");
+
+output+="<h3>Physician review points</h3><ul>";
+if(critical>0)output+=`<li><strong>${critical} critical value(s) detected.</strong></li>`;
+if(v.fg!==null||v.a1c!==null)output+="<li>Confirm dysglycemia when clinically appropriate.</li>";
+if(v.ldl!==null||v.tg!==null||v.hdl!==null)output+="<li>Assess ASCVD risk and secondary causes of dyslipidemia.</li>";
+if(v.na!==null||v.k!==null)output+="<li>Interpret electrolytes with renal function and medications.</li>";
+if(v.cr!==null||v.egfr!==null||v.acr!==null)output+="<li>Confirm persistent renal abnormalities before diagnosing CKD.</li>";
+if(v.alt!==null||v.ast!==null||v.alp!==null||v.bili!==null)output+="<li>Assess liver enzyme pattern and risk factors.</li>";
+if(v.hgb!==null||v.wbc!==null||v.plt!==null)output+="<li>Interpret CBC with differential and smear review.</li>";
+output+="<li>Integrate history, allergies, medications, and prior trends.</li>";
+output+="</ul>";
+
+if(critical>0)output+=`<div class="result critical">⚠️ ${critical} critical value(s) detected. Urgent professional review is required.</div>`;
+
+const priority=getClinicalPriority(critical);
+const summary=buildClinicalSummary(critical,priority);
+
+output+=`<h3>Smart clinical summary</h3><div class="result amber">${summary}</div>`;
+output+=`<h3>Clinical priority</h3><div class="result ${priority.color}"><strong>${priority.priority}</strong><br>${priority.message}</div>`;
+
+const history=medicalHistoryText();
+if(history.length>0){
+output+="<h3>Medical history</h3><ul>";
+history.forEach(function(item){output+="<li>"+item+"</li>";});
+output+="</ul>";
+}
+
+const risks=riskFactorText();
+if(risks.length>0){
+output+="<h3>Cardiovascular risk factors</h3><ul>";
+risks.forEach(function(item){output+="<li>"+item+"</li>";});
+output+="</ul>";
+}
+
+const drugAllergies=getText("drugAllergies");
+const foodAllergies=getText("foodAllergies");
+const contrast=document.getElementById("contrastAllergy").value;
+
+if(drugAllergies!==""||foodAllergies!==""||contrast==="yes"){
+output+="<h3>Allergies</h3><ul>";
+if(drugAllergies!=="")output+="<li>Drug: "+drugAllergies+"</li>";
+if(foodAllergies!=="")output+="<li>Food: "+foodAllergies+"</li>";
+if(contrast==="yes")output+="<li>Contrast media allergy documented.</li>";
+output+="</ul>";
+}
+
+output+=buildFollowUpPlan(v,critical);
+
+const medAlerts=getMedicationAlerts();
+if(medAlerts.length>0){
+output+="<h3>Medication safety review</h3><ul>";
+medAlerts.forEach(function(alert){output+="<li>"+alert+"</li>";});
+output+="</ul>";
+}else{
+output+="<h3>Medication safety review</h3><p>No medications entered.</p>";
+}
+
+outputElement.innerHTML=output;
+}
+
 function saveCase(){
 const fields=[
-"age","sex",
-"glucoseUnit","a1cUnit","lipidUnit","creatinineUnit","bilirubinUnit",
+"age","sex","glucoseUnit","a1cUnit","lipidUnit","creatinineUnit","bilirubinUnit",
 "hemoglobinUnit","wbcUnit","plateletUnit","acrUnit","waistUnit",
-"fg","a1c","tc","ldl","hdl","tg","sbp","dbp",
-"na","k","cr","egfr","acr","alt","ast","alp","bili","hgb","wbc","plt",
-"chestPain","shortnessBreath","dizziness","palpitations",
-"weakness","edema","thirst","polyuria","weightLoss","fatigue","nausea","hypoglycemiaSymptoms",
-"ckd","liverDisease","heartFailure","pregnancy","dialysis","activeBleeding","waist"
+"fg","a1c","tc","ldl","hdl","tg","sbp","dbp","na","k","cr","egfr","acr",
+"alt","ast","alp","bili","hgb","wbc","plt",
+"diabetesType","hypertension","dyslipidemia","ascvd","priorMI","priorStroke","pad",
+"heartFailure","ckd","liverDisease","thyroidDisease","pancreatitis","bleedingDisorder",
+"pregnancy","dialysis","activeBleeding",
+"drugAllergies","foodAllergies","contrastAllergy",
+"smoking","alcohol","activity","familyHistory","diet",
+"chestPain","shortnessBreath","dizziness","palpitations","weakness","edema",
+"thirst","polyuria","weightLoss","fatigue","nausea","hypoglycemiaSymptoms","waist"
 ];
 
 const data={};
-fields.forEach(function(id){data[id]=document.getElementById(id).value;});
+fields.forEach(function(id){
+const el=document.getElementById(id);
+if(el)data[id]=el.value;
+});
 data.medications=getAllMedications();
 
 localStorage.setItem("cardiometabolicCase",JSON.stringify(data));
@@ -1182,8 +1230,8 @@ const data=JSON.parse(saved);
 
 Object.keys(data).forEach(function(id){
 if(id==="medications")return;
-const element=document.getElementById(id);
-if(element)element.value=data[id];
+const el=document.getElementById(id);
+if(el)el.value=data[id];
 });
 
 document.getElementById("medicationList").innerHTML="";
@@ -1216,6 +1264,7 @@ alert("Saved case loaded.");
 function clearCase(){
 localStorage.removeItem("cardiometabolicCase");
 document.querySelectorAll("input").forEach(function(input){input.value="";});
+document.querySelectorAll("textarea").forEach(function(textarea){textarea.value="";});
 document.getElementById("medicationList").innerHTML="";
 medicationCounter=0;
 document.getElementById("output").innerHTML="<h2>Interpretation</h2><p>Enter available values and select <strong>Analyze results</strong>.</p>";
@@ -1223,25 +1272,42 @@ document.getElementById("output").innerHTML="<h2>Interpretation</h2><p>Enter ava
 
 function buildPlainTextReport(){
 const criticalCount=document.querySelectorAll(".critical").length;
-const clinicalPriority=getClinicalPriority(criticalCount);
-const clinicalSummary=buildClinicalSummary(criticalCount,clinicalPriority);
-const medicationAlerts=getMedicationAlerts();
+const priority=getClinicalPriority(criticalCount);
+const summary=buildClinicalSummary(criticalCount,priority);
+const medAlerts=getMedicationAlerts();
 
 let report="CARDIOMETABOLIC LABCHECK — CLINICAL REVIEW REPORT\n";
 report+="Generated: "+new Date().toLocaleString()+"\n";
 report+="App version: "+APP_VERSION+"\n";
-report+="Rule version: 2.0.1\n";
+report+="Rule version: 2.1.0\n";
 report+="Rules last reviewed: "+RULE_DATE+"\n\n";
-report+="SMART CLINICAL SUMMARY\n"+clinicalSummary+"\n\n";
-report+="CLINICAL PRIORITY\n"+clinicalPriority.priority+"\n"+clinicalPriority.message+"\n\n";
+report+="SMART CLINICAL SUMMARY\n"+summary+"\n\n";
+report+="CLINICAL PRIORITY\n"+priority.priority+"\n"+priority.message+"\n\n";
+
+const history=medicalHistoryText();
+report+="MEDICAL HISTORY\n";
+if(history.length>0)history.forEach(function(item){report+="- "+item+"\n";});
+else report+="- None documented.\n";
+report+="\n";
+
+const risks=riskFactorText();
+report+="CARDIOVASCULAR RISK FACTORS\n";
+if(risks.length>0)risks.forEach(function(item){report+="- "+item+"\n";});
+else report+="- None documented.\n";
+report+="\n";
+
+report+="ALLERGIES\n";
+if(getText("drugAllergies")!=="")report+="- Drug: "+getText("drugAllergies")+"\n";
+if(getText("foodAllergies")!=="")report+="- Food: "+getText("foodAllergies")+"\n";
+if(document.getElementById("contrastAllergy").value==="yes")report+="- Contrast media allergy\n";
+if(getText("drugAllergies")===""&&getText("foodAllergies")===""&&document.getElementById("contrastAllergy").value!=="yes")report+="- None documented.\n";
+report+="\n";
+
 report+="INTERPRETATION\n"+document.getElementById("output").innerText+"\n\n";
 report+="MEDICATION SAFETY REVIEW\n";
 
-if(medicationAlerts.length>0){
-medicationAlerts.forEach(function(alert){report+="- "+alert+"\n";});
-}else{
-report+="- No medications entered.\n";
-}
+if(medAlerts.length>0)medAlerts.forEach(function(alert){report+="- "+alert+"\n";});
+else report+="- No medications entered.\n";
 
 report+="\nDISCLAIMER\nThis report is for clinician decision support only. It does not replace clinical judgment, laboratory confirmation, or professional medical assessment.\n";
 return report;
@@ -1249,31 +1315,52 @@ return report;
 
 function printReport(){
 const criticalCount=document.querySelectorAll(".critical").length;
-const clinicalPriority=getClinicalPriority(criticalCount);
-const clinicalSummary=buildClinicalSummary(criticalCount,clinicalPriority);
-const medicationAlerts=getMedicationAlerts();
+const priority=getClinicalPriority(criticalCount);
+const summary=buildClinicalSummary(criticalCount,priority);
+const medAlerts=getMedicationAlerts();
 
 let report="<h2>CardioMetabolic LabCheck — Clinical Review Report</h2>";
 report+="<p><strong>Generated:</strong> "+new Date().toLocaleString()+"</p>";
-report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 2.0.1<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
-report+="<h3>Smart clinical summary</h3><p>"+clinicalSummary+"</p>";
-report+="<h3>Clinical priority</h3><p><strong>"+clinicalPriority.priority+"</strong><br>"+clinicalPriority.message+"</p>";
+report+="<p><strong>App version:</strong> "+APP_VERSION+"<br><strong>Rule version:</strong> 2.1.0<br><strong>Rules last reviewed:</strong> "+RULE_DATE+"</p>";
+report+="<h3>Smart clinical summary</h3><p>"+summary+"</p>";
+report+="<h3>Clinical priority</h3><p><strong>"+priority.priority+"</strong><br>"+priority.message+"</p>";
+
+const history=medicalHistoryText();
+if(history.length>0){
+report+="<h3>Medical history</h3><ul>";
+history.forEach(function(item){report+="<li>"+item+"</li>";});
+report+="</ul>";
+}
+
+const risks=riskFactorText();
+if(risks.length>0){
+report+="<h3>Cardiovascular risk factors</h3><ul>";
+risks.forEach(function(item){report+="<li>"+item+"</li>";});
+report+="</ul>";
+}
+
+report+="<h3>Allergies</h3><ul>";
+if(getText("drugAllergies")!=="")report+="<li>Drug: "+getText("drugAllergies")+"</li>";
+if(getText("foodAllergies")!=="")report+="<li>Food: "+getText("foodAllergies")+"</li>";
+if(document.getElementById("contrastAllergy").value==="yes")report+="<li>Contrast media allergy documented.</li>";
+if(getText("drugAllergies")===""&&getText("foodAllergies")===""&&document.getElementById("contrastAllergy").value!=="yes")report+="<li>None documented.</li>";
+report+="</ul>";
+
 report+="<h3>Interpretation</h3>"+document.getElementById("output").innerHTML;
 
-if(medicationAlerts.length>0){
+if(medAlerts.length>0){
 report+="<h3>Medication safety review</h3><ul>";
-medicationAlerts.forEach(function(alert){report+="<li>"+alert+"</li>";});
+medAlerts.forEach(function(alert){report+="<li>"+alert+"</li>";});
 report+="</ul>";
 }else{
 report+="<h3>Medication safety review</h3><p>No medications entered.</p>";
 }
 
-report+="<p><strong>Disclaimer:</strong> This report is for clinician decision support only. It does not replace clinical judgment, laboratory confirmation, or professional medical assessment.</p>";
+report+="<p><strong>Disclaimer:</strong> This report is for clinician decision support only.</p>";
 
 const original=document.getElementById("output").innerHTML;
 document.getElementById("output").innerHTML=report;
 window.print();
-
 setTimeout(function(){document.getElementById("output").innerHTML=original;},500);
 }
 
@@ -1339,8 +1426,21 @@ addRow("Platelets",get("plt"),p.options[p.selectedIndex].text);
 addRow("Waist circumference",get("waist"),wa.options[wa.selectedIndex].text);
 
 rows.push([]);
-rows.push(["Medications"]);
+rows.push(["Medical history"]);
+medicalHistoryText().forEach(function(item){rows.push([item]);});
 
+rows.push([]);
+rows.push(["Risk factors"]);
+riskFactorText().forEach(function(item){rows.push([item]);});
+
+rows.push([]);
+rows.push(["Allergies"]);
+if(getText("drugAllergies")!=="")rows.push(["Drug",getText("drugAllergies")]);
+if(getText("foodAllergies")!=="")rows.push(["Food",getText("foodAllergies")]);
+if(document.getElementById("contrastAllergy").value==="yes")rows.push(["Contrast media","Yes"]);
+
+rows.push([]);
+rows.push(["Medications"]);
 getAllMedications().forEach(function(medication){
 rows.push([medication.name,medication.doseValue!==null?medication.doseValue:"",medication.doseUnit||""]);
 });
@@ -1348,7 +1448,7 @@ rows.push([medication.name,medication.doseValue!==null?medication.doseValue:"",m
 rows.push([]);
 rows.push(["Generated",new Date().toLocaleString()]);
 rows.push(["App version",APP_VERSION]);
-rows.push(["Rule version","2.0.1"]);
+rows.push(["Rule version","2.1.0"]);
 
 const csvContent=rows.map(function(row){
 return row.map(function(cell){
@@ -1365,15 +1465,15 @@ link.click();
 URL.revokeObjectURL(link.href);
 }
 
+document.querySelectorAll("select[id$='Unit']").forEach(function(select){
+select.addEventListener("change",applyUnitLimits);
+});
+
 window.onload=function(){
 localStorage.removeItem("cardiometabolicCase");
 applyUnitLimits();
 renderTrends();
 };
-
-document.querySelectorAll("select[id$='Unit']").forEach(function(select){
-select.addEventListener("change",applyUnitLimits);
-});
 </script>
 
 </body>
